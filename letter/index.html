@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f6">
+<meta name="color-scheme" content="light">
+<title>A question for Menna</title>
+<style>
+  :root{
+    --ink:#2b1c26;
+    --ink-soft:#5d4450;
+    --ink-faint:#8a6f7b;
+    --rose:#d94f74;
+    --rose-deep:#a83459;
+    --plum:#4a2740;
+    --paper:#fffaf7;
+    --line:rgba(74,39,64,.14);
+    --shadow:0 18px 40px -18px rgba(122,44,73,.45);
+    --ease:cubic-bezier(.22,1,.36,1);
+    --ease-soft:cubic-bezier(.4,0,.2,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overscroll-behavior:none}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:#fff5f6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+  /* soft light bed: layered gradients, no images, no external requests */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #ffe9ee 0%, rgba(255,233,238,0) 60%),
+      radial-gradient(90% 70% at 100% 100%, #f0e8ff 0%, rgba(240,232,255,0) 62%),
+      radial-gradient(80% 60% at 0% 90%, #fff1e2 0%, rgba(255,241,226,0) 60%),
+      linear-gradient(180deg,#fff8f9 0%,#fff5f6 55%,#fdf2f6 100%);
+  }
+  .blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55;will-change:transform}
+  .blob.b1{width:52vmax;height:52vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle at 40% 40%,#ffd0dd,rgba(255,208,221,0) 70%);animation:drift1 26s var(--ease-soft) infinite alternate}
+  .blob.b2{width:46vmax;height:46vmax;right:-16vmax;bottom:-18vmax;background:radial-gradient(circle at 60% 60%,#dcd0ff,rgba(220,208,255,0) 70%);animation:drift2 32s var(--ease-soft) infinite alternate}
+  .blob.b3{width:34vmax;height:34vmax;left:34%;bottom:-14vmax;background:radial-gradient(circle at 50% 50%,#ffe0c4,rgba(255,224,196,0) 70%);animation:drift3 24s var(--ease-soft) infinite alternate}
+  @keyframes drift1{to{transform:translate3d(6vmax,4vmax,0) scale(1.08)}}
+  @keyframes drift2{to{transform:translate3d(-5vmax,-3vmax,0) scale(1.06)}}
+  @keyframes drift3{to{transform:translate3d(3vmax,-4vmax,0) scale(1.1)}}
+
+  #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+
+  #app{position:relative;z-index:1;height:100vh;height:100dvh;width:100%}
+
+  .stage{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:max(22px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));
+    text-align:center;
+    transition:opacity .55s var(--ease-soft), transform .55s var(--ease), filter .55s var(--ease-soft);
+  }
+  .stage[hidden]{display:none}
+  .stage.leaving{opacity:0;transform:scale(.985) translateY(-6px);filter:blur(3px);pointer-events:none}
+  .stage.entering{opacity:0;transform:scale(1.012) translateY(8px);filter:blur(4px)}
+  .stage.settled{opacity:1;transform:none;filter:none}
+
+  /* ---------- intro ---------- */
+  #intro{overflow:hidden}
+  .intro-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(26px,6vh,40px)}
+  .card{position:relative;width:clamp(150px,44vw,182px);aspect-ratio:1/.74;border-radius:16px;
+    background:linear-gradient(165deg,#fffdfc 0%,#fdf1f4 100%);
+    box-shadow:0 34px 56px -30px rgba(150,52,86,.55), inset 0 0 0 1px rgba(74,39,64,.06);
+    display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 20px 22px;
+    animation:cardIn 820ms var(--ease) both, cardFloat 5.2s 900ms var(--ease-soft) infinite alternate}
+  .card-line{display:block;height:2px;border-radius:2px;background:rgba(74,39,64,.14);transform-origin:0 50%;
+    animation:lineGrow 640ms var(--ease) both}
+  .card-line:nth-of-type(2){width:100%;animation-delay:120ms}
+  .card-line:nth-of-type(3){width:74%;animation-delay:220ms}
+  .card-line:nth-of-type(4){width:90%;animation-delay:320ms}
+  .card-seal{position:absolute;left:50%;top:-13%;transform:translateX(-50%);width:46px;height:46px;
+    border-radius:50%;display:grid;place-items:center;font-size:16px;line-height:1;color:#fff;
+    background:radial-gradient(circle at 34% 28%,#e2698a,#ad3559 74%);
+    box-shadow:0 12px 20px -12px rgba(140,40,70,.8), inset 0 1px 2px rgba(255,255,255,.45);
+    animation:sealPop 620ms 520ms var(--ease) both}
+  .card-seal span{transform:translateY(-.5px)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes cardFloat{to{transform:translateY(-7px)}}
+  @keyframes lineGrow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+  @keyframes sealPop{0%{opacity:0;transform:translateX(-50%) scale(.5)}62%{opacity:1;transform:translateX(-50%) scale(1.1)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+  .intro-line{margin:0;font-size:clamp(.95rem,3.6vw,1.05rem);letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);opacity:0;animation:lineIn 900ms 1320ms var(--ease) both}
+  @keyframes lineIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .skip{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);
+    font:inherit;font-size:.8rem;letter-spacing:.06em;color:var(--ink-faint);background:none;border:0;
+    padding:10px 14px;cursor:pointer;opacity:0;animation:lineIn 600ms 900ms var(--ease) both}
+  .skip:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:8px}
+
+  /* ---------- question ---------- */
+  .eyebrow{margin:0 0 clamp(14px,2.6vh,22px);font-size:clamp(.78rem,3.2vw,.9rem);letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .question{margin:0;max-width:20ch;
+    font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-weight:500;font-size:clamp(2.05rem,9.2vw,4.2rem);line-height:1.06;letter-spacing:-.022em;color:var(--plum);
+    text-wrap:balance}
+  .question .name{font-style:italic;color:var(--rose-deep);white-space:nowrap}
+  .actions{display:flex;align-items:center;justify-content:center;
+    margin-top:clamp(30px,5.5vh,48px);min-height:62px}
+  .btn{font:inherit;font-weight:600;font-size:1rem;letter-spacing:.01em;border-radius:999px;cursor:pointer;
+    -webkit-user-select:none;user-select:none;touch-action:manipulation}
+  .btn-yes{
+    position:relative;padding:18px 44px;border:0;color:#fff;
+    background:linear-gradient(180deg,#e0567c,#c13c62);
+    box-shadow:0 14px 26px -12px rgba(168,52,89,.75), inset 0 1px 0 rgba(255,255,255,.28);
+    transition:transform .32s var(--ease), box-shadow .32s var(--ease), filter .2s linear;
+    will-change:transform;transform-origin:50% 50%;
+  }
+  .btn-yes:hover{filter:brightness(1.04)}
+  .btn-yes:active{transform:scale(.97)}
+  .btn-yes:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
+  .btn-no{
+    position:absolute;left:0;top:0;padding:17px 34px;color:var(--ink-soft);
+    border:1px solid rgba(74,39,64,.2);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 8px 18px -14px rgba(74,39,64,.55);
+    transition:transform .3s var(--ease), opacity .4s var(--ease-soft), color .3s linear;
+    will-change:transform;
+  }
+  .btn-no.retired{pointer-events:none;opacity:0}
+  .aside{margin:clamp(26px,3.4vh,34px) 0 0;min-height:3.2em;max-width:26ch;
+    font-size:clamp(.9rem,3.6vw,1rem);line-height:1.5;color:var(--ink-faint);
+    transition:opacity .4s var(--ease-soft), transform .4s var(--ease)}
+  .aside.pop{animation:asidePop .5s var(--ease)}
+  @keyframes asidePop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- letter ---------- */
+  #letter{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:max(34px,env(safe-area-inset-top));padding-bottom:max(44px,env(safe-area-inset-bottom))}
+  .letter{width:100%;max-width:33rem;margin:0 auto;text-align:left}
+  .letter-head{display:flex;align-items:center;gap:12px;margin:0 0 clamp(20px,3.4vh,30px)}
+  .heart-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;
+    background:radial-gradient(circle at 35% 30%,#f0809c,#c23e63);
+    box-shadow:0 0 0 5px rgba(217,79,116,.12)}
+  .letter-head span{font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint)}
+  .letter p{margin:0 0 1.05em;
+    font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:clamp(1.04rem,4.4vw,1.19rem);line-height:1.72;color:#3a2833;letter-spacing:.002em}
+  .letter p.salutation{margin-bottom:1.1em;font-size:clamp(1.16rem,5vw,1.32rem);color:var(--plum)}
+  .letter .sign{margin-top:clamp(26px,4vh,36px);display:flex;flex-direction:column;gap:.15em}
+  .letter .sign .closing{font-style:italic;color:var(--ink-soft);margin:0}
+  .letter .sign .name{margin:0;font-size:clamp(1.5rem,6.2vw,1.75rem);letter-spacing:-.01em;color:var(--rose-deep);
+    font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  .letter .rule{width:38px;height:1px;background:var(--line);margin:0 0 clamp(22px,3.4vh,30px);border:0}
+  .reveal{opacity:0;transform:translateY(12px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .8s var(--ease-soft),transform .8s var(--ease)}
+
+  @media (max-width:400px){
+    .eyebrow{font-size:.72rem;letter-spacing:.14em}
+    .question{font-size:clamp(1.95rem,8.9vw,2.4rem)}
+    .btn-yes{padding:17px 38px}
+    .btn-no{padding:16px 28px}
+  }
+  @media (min-width:900px){
+    .btn{font-size:1.06rem}
+    .btn-yes{padding:20px 54px}
+    .btn-no{padding:19px 42px}
+  }
+  @media (min-height:820px){#letter{justify-content:center}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;scroll-behavior:auto !important}
+    .blob{animation:none}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<main id="app">
+  <section class="stage settled" id="intro" aria-label="Intro">
+    <div class="intro-wrap">
+      <div class="card" aria-hidden="true">
+        <span class="card-seal"><span>&#9829;</span></span>
+        <span class="card-line"></span>
+        <span class="card-line"></span>
+        <span class="card-line"></span>
+      </div>
+      <p class="intro-line" id="introLine">Ibrahim has something to ask you</p>
+    </div>
+    <button class="skip" id="skip" type="button">tap to open</button>
+  </section>
+
+  <section class="stage entering" id="ask" aria-label="The question" hidden>
+    <p class="eyebrow" id="eyebrow">Ibrahim has a question for you</p>
+    <h1 class="question" id="question">Will you be my girlfriend, <span class="name">Menna</span>?</h1>
+    <div class="actions" id="actions">
+      <button class="btn btn-yes" id="yes" type="button">Yes</button>
+      <button class="btn btn-no" id="no" type="button">No</button>
+    </div>
+    <p class="aside" id="aside" aria-live="polite"></p>
+  </section>
+
+  <section class="stage entering" id="letter" aria-label="The letter" hidden>
+    <article class="letter">
+      <div class="letter-head"><span class="heart-dot" aria-hidden="true"></span><span>for Menna</span></div>
+      <p class="salutation" id="salutation">Menna,</p>
+      <div id="letterBody"></div>
+      <div class="sign">
+        <p class="closing" id="closing">Yours, if you'll have me,</p>
+        <p class="name" id="signature">Ibrahim</p>
+      </div>
+      <hr class="rule">
+    </article>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   EDIT EVERYTHING IN THIS BLOCK. Nothing below it needs touching.
+   {her} becomes her name, {from} becomes yours.
+   ========================================================= */
+const CONFIG = {
+  herName: "Menna",
+  fromName: "Ibrahim",
+  eyebrow: "{from} has a question for you",
+  question: "Will you be my girlfriend, {her}?",
+  letterKicker: "for {her}",
+  salutation: "{her},",
+  letter: [
+    "I'm not going to pretend this was easy to write. I rewrote it about six times, then built you a whole page instead, which tells you something about how much I wanted to get it right.",
+    "Here's the honest version. Somewhere between the ordinary conversations and the small things you say that you probably don't think twice about, you became the person I look for first. You have a way of making a normal day feel like it has a good ending.",
+    "So this is me asking. Not for a big dramatic promise. For the real thing: the everyday version, the slow one, the one where we work it out as we go.",
+    "If you're smiling right now, that's already my favourite part."
+  ],
+  closing: "Yours, if you'll have me,",
+  signature: "Ibrahim",
+  noLines: [
+    "The No button is shy.",
+    "It's running. That's a good sign.",
+    "You can't catch it. I've tried.",
+    "It keeps getting smaller, doesn't it.",
+    "Okay. No has left the room."
+  ],
+  noRetired: "No's gone. Take your time, this page isn't going anywhere.",
+  introLine: "{from} has something to ask you"
+};
+
+/* ============================ engine ============================ */
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const fill = (s) => s.replace(/\{her\}/g, CONFIG.herName).replace(/\{from\}/g, CONFIG.fromName);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const app = $("#app");
+  const stages = { intro: $("#intro"), ask: $("#ask"), letter: $("#letter") };
+  let stage = "intro";
+
+  /* ---- text ---- */
+  $("#introLine").textContent = fill(CONFIG.introLine);
+  $("#eyebrow").textContent = fill(CONFIG.eyebrow);
+  const q = fill(CONFIG.question);
+  const qName = CONFIG.herName;
+  const qEl = $("#question");
+  const qi = q.lastIndexOf(qName);
+  if (qi >= 0) {
+    qEl.textContent = "";
+    qEl.append(document.createTextNode(q.slice(0, qi)));
+    const span = document.createElement("span");
+    span.className = "name";
+    span.textContent = qName;
+    qEl.append(span, document.createTextNode(q.slice(qi + qName.length)));
+  } else {
+    qEl.textContent = q;
+  }
+  $("#salutation").textContent = fill(CONFIG.salutation);
+  $("#closing").textContent = fill(CONFIG.closing);
+  $("#signature").textContent = fill(CONFIG.signature);
+  document.querySelector(".letter-head span:last-child").textContent = fill(CONFIG.letterKicker);
+  document.title = "A question for " + CONFIG.herName;
+  const bodyEl = $("#letterBody");
+  const paras = CONFIG.letter.map((text) => {
+    const p = document.createElement("p");
+    p.className = "reveal";
+    p.textContent = fill(text);
+    bodyEl.appendChild(p);
+    return p;
+  });
+
+  /* ---- stage transitions ---- */
+  function goTo(next) {
+    const cur = stages[stage];
+    const nxt = stages[next];
+    cur.classList.remove("settled");
+    cur.classList.add("leaving");
+    setTimeout(() => { cur.hidden = true; cur.classList.remove("leaving"); }, 560);
+
+    nxt.hidden = false;
+    if (next === "ask") prepareNo();
+    nxt.classList.add("entering");
+    nxt.classList.remove("settled");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      nxt.classList.remove("entering");
+      nxt.classList.add("settled");
+    }));
+    stage = next;
+    if (next === "letter") revealLetter();
+  }
+
+  let revealed = false;
+  function revealLetter() {
+    if (revealed) return;
+    revealed = true;
+    paras.forEach((p, i) => {
+      if (reduceMotion) { p.classList.add("in"); return; }
+      setTimeout(() => p.classList.add("in"), 240 + i * 110);
+    });
+  }
+
+  /* ---- intro ---- */
+  let introDone = false;
+  function endIntro() {
+    if (introDone) return;
+    introDone = true;
+    goTo("ask");
+  }
+  const introTimer = setTimeout(endIntro, reduceMotion ? 700 : 3150);
+  $("#intro").addEventListener("pointerdown", () => { clearTimeout(introTimer); endIntro(); }, { passive: true });
+  $("#skip").addEventListener("click", (e) => { e.stopPropagation(); clearTimeout(introTimer); endIntro(); });
+
+  /* ---- the No button that cannot be caught ---- */
+  const askEl = stages.ask;
+  const yesEl = $("#yes");
+  const noEl = $("#no");
+  const aside = $("#aside");
+  const MAX_DODGES = 5;
+
+  let frozen = false, dodges = 0, noX = 0, noY = 0, noW = 0, noH = 0, retired = false;
+  const history = [];
+  window.__dodges = 0;
+  window.__catches = 0;
+
+  function freezeNo() {
+    const a = askEl.getBoundingClientRect();
+    const yr = yesEl.getBoundingClientRect();
+    noW = noEl.offsetWidth;
+    noH = noEl.offsetHeight;
+    if (!noW || !noH || !a.width) return;
+    noEl.style.width = noW + "px";
+    noEl.style.height = noH + "px";
+    noX = Math.round(Math.min(yr.right - a.left + 16, a.width - noW - 22));
+    noY = Math.round(yr.top - a.top + (yr.height - noH) / 2);
+    noEl.style.transform = "translate3d(" + noX + "px," + noY + "px,0)";
+    frozen = true;
+  }
+
+  function prepareNo() { if (!frozen) freezeNo(); }
+
+  function boxOf(el, pad) {
+    const r = el.getBoundingClientRect();
+    const a = askEl.getBoundingClientRect();
+    return { l: r.left - a.left - pad, t: r.top - a.top - pad, r: r.right - a.left + pad, b: r.bottom - a.top + pad };
+  }
+  function hits(b, x, y, w, h) {
+    return x + w > b.l && x < b.r && y + h > b.t && y < b.b;
+  }
+
+  function dodge(px, py) {
+    if (!frozen) freezeNo();
+    if (retired) return;
+    const a = askEl.getBoundingClientRect();
+    const cs = getComputedStyle(askEl);
+    const padL = Math.max(12, parseFloat(cs.paddingLeft) || 0);
+    const padR = Math.max(12, parseFloat(cs.paddingRight) || 0);
+    const padT = Math.max(12, parseFloat(cs.paddingTop) || 0);
+    const padB = Math.max(12, parseFloat(cs.paddingBottom) || 0);
+    const maxX = Math.max(padL, a.width - noW - padR);
+    const maxY = Math.max(padT, a.height - noH - padB);
+    const blockers = [boxOf(yesEl, 26), boxOf($("#question"), 18), boxOf($("#eyebrow"), 14), boxOf(aside, 14)];
+    const cols = 9, rows = 13;
+    let best = null, bestScore = -1e9;
+    for (let i = 0; i <= cols; i++) {
+      for (let j = 0; j <= rows; j++) {
+        const x = padL + (maxX - padL) * (i / cols);
+        const y = padT + (maxY - padT) * (j / rows);
+        let blocked = false;
+        for (let k = 0; k < blockers.length; k++) {
+          if (hits(blockers[k], x, y, noW, noH)) { blocked = true; break; }
+        }
+        if (blocked) continue;
+        const cx = x + noW / 2, cy = y + noH / 2;
+        const dSelf = Math.hypot(cx - (noX + noW / 2), cy - (noY + noH / 2));
+        let novelty = 340;
+        for (let h = 0; h < history.length; h++) {
+          novelty = Math.min(novelty, Math.hypot(cx - history[h].x, cy - history[h].y));
+        }
+        let score;
+        if (px == null) {
+          score = novelty * 0.8 + dSelf * 0.5 + Math.random() * 40;
+        } else {
+          const dPointer = Math.hypot(cx - px, cy - py);
+          score = -Math.abs(dPointer - 235) * 0.55 + novelty * 0.85 + Math.random() * 55;
+          if (dPointer < 150) score -= 1200;
+        }
+        if (score > bestScore) { bestScore = score; best = { x: x, y: y }; }
+      }
+    }
+    if (!best) best = { x: padL, y: padT };
+    noX = best.x; noY = best.y;
+    history.push({ x: noX + noW / 2, y: noY + noH / 2 });
+    if (history.length > 4) history.shift();
+    noEl.style.transform = "translate3d(" + noX.toFixed(1) + "px," + noY.toFixed(1) + "px,0)";
+    noEl.style.pointerEvents = "none";
+    setTimeout(() => { if (!retired) noEl.style.pointerEvents = ""; }, 220);
+
+    dodges++;
+    window.__dodges = dodges;
+    const scale = Math.max(0.42, Math.pow(0.9, dodges));
+    noEl.style.transform += " scale(" + scale.toFixed(3) + ")";
+    noEl.style.transformOrigin = "50% 50%";
+    growYes();
+    say(CONFIG.noLines[Math.min(dodges - 1, CONFIG.noLines.length - 1)]);
+    if (dodges >= MAX_DODGES) retireNo();
+  }
+
+  function say(text) {
+    aside.textContent = text;
+    aside.classList.remove("pop");
+    void aside.offsetWidth;
+    aside.classList.add("pop");
+  }
+
+  function retireNo() {
+    retired = true;
+    noEl.classList.add("retired");
+    noEl.disabled = true;
+    noEl.tabIndex = -1;
+    noEl.setAttribute("aria-hidden", "true");
+    aside.textContent = CONFIG.noRetired;
+    aside.classList.remove("pop");
+    void aside.offsetWidth;
+    aside.classList.add("pop");
+  }
+
+  /* yes grows: on approach (fine pointer), and a little more after every dodge */
+  let yesScale = 1;
+  function growYes() {
+    const target = Math.min(1.5, 1 + dodges * 0.075);
+    yesEl.style.transform = "scale(" + target.toFixed(3) + ")";
+    yesScale = target;
+  }
+  askEl.addEventListener("pointermove", (e) => {
+    if (stage !== "ask" || retired) return;
+    if (e.pointerType === "touch") return;
+    const r = yesEl.getBoundingClientRect();
+    const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    const approach = Math.max(0, 1 - d / 300) * 0.16;
+    const target = Math.min(1.5, 1 + dodges * 0.075 + approach);
+    if (Math.abs(target - yesScale) > 0.004) {
+      yesScale = target;
+      yesEl.style.transform = "scale(" + target.toFixed(3) + ")";
+    }
+  }, { passive: true });
+
+  /* No dodges before any pointer can land on it */
+  noEl.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dodge(e.clientX, e.clientY);
+  }, { passive: false });
+  noEl.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.__catches++;
+    dodge(e.clientX, e.clientY);
+  });
+  noEl.addEventListener("focus", () => {
+    if (retired) return;
+    dodge(null, null);
+    noEl.blur();
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (stage !== "ask" || retired || !frozen) return;
+    const r = noEl.getBoundingClientRect();
+    const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    const reach = e.pointerType === "touch" ? 96 : 74;
+    if (d < reach) dodge(e.clientX, e.clientY);
+  }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (stage !== "ask" || !frozen || retired) return;
+    if (dodges === 0) { frozen = false; freezeNo(); return; }
+    const a = askEl.getBoundingClientRect();
+    if (noX + noW > a.width) noX = Math.max(12, a.width - noW - 12);
+    if (noY + noH > a.height) noY = Math.max(12, a.height - noH - 12);
+    noEl.style.transform = "translate3d(" + noX + "px," + noY + "px,0) scale(" + Math.pow(0.9, dodges).toFixed(3) + ")";
+  });
+
+  /* ---- yes ---- */
+  let saidYes = false;
+  yesEl.addEventListener("click", () => {
+    if (saidYes) return;
+    saidYes = true;
+    const r = yesEl.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2);
+    setTimeout(() => goTo("letter"), reduceMotion ? 120 : 620);
+  });
+
+  /* ---- confetti: canvas, no library ---- */
+  const canvas = $("#confetti");
+  const ctx = canvas.getContext("2d");
+  let parts = [], raf = 0, dpr = 1;
+
+  function sizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", sizeCanvas, { passive: true });
+
+  function burst(x, y) {
+    if (reduceMotion) { glow(); return; }
+    sizeCanvas();
+    const colors = ["#d94f74", "#f08aa6", "#b98cf0", "#ffc98b", "#fff1f3", "#8f6bd8"];
+    const n = window.innerWidth < 480 ? 110 : 170;
+    for (let i = 0; i < n; i++) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      const speed = 5 + Math.random() * 11;
+      parts.push({
+        x: x, y: y,
+        vx: Math.cos(angle) * speed * (0.6 + Math.random()),
+        vy: Math.sin(angle) * speed,
+        g: 0.16 + Math.random() * 0.12,
+        w: 4 + Math.random() * 6,
+        h: 6 + Math.random() * 8,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.32,
+        color: colors[(Math.random() * colors.length) | 0],
+        life: 1,
+        decay: 0.006 + Math.random() * 0.006,
+        round: Math.random() < 0.22
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+    const h = canvas.height / dpr;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy += p.g;
+      p.vx *= 0.995;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= p.decay;
+      if (p.life <= 0 || p.y > h + 40) { parts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.round) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 0.9)) + 1.5);
+      }
+      ctx.restore();
+    }
+    if (parts.length) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+    }
+  }
+
+  function glow() {
+    const el = document.createElement("div");
+    el.setAttribute("aria-hidden", "true");
+    el.style.cssText = "position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0;transition:opacity .5s ease;background:radial-gradient(60% 40% at 50% 45%,rgba(217,79,116,.22),rgba(217,79,116,0) 70%)";
+    document.body.appendChild(el);
+    requestAnimationFrame(() => { el.style.opacity = "1"; });
+    setTimeout(() => { el.style.opacity = "0"; }, 500);
+    setTimeout(() => el.remove(), 1200);
+  }
+
+  sizeCanvas();
+})();
+</script>
+</body>
+</html>
