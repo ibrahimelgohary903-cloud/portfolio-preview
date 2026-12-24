@@ -37,11 +37,13 @@
   .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
   .lilies{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:.95}
   @media (min-width:820px){ .lily-scale{transform:scale(1.55);transform-origin:0 0} }
-  .lily-petal{fill:rgba(217,79,116,.07);stroke:rgba(200,80,115,.22);stroke-width:1.2;stroke-linejoin:round}
-  .lily-vein{fill:none;stroke:rgba(200,80,115,.13);stroke-width:.9;stroke-linecap:round}
-  .lily-fil{fill:none;stroke:rgba(200,80,115,.26);stroke-width:1.1;stroke-linecap:round}
-  .lily-anther{fill:rgba(200,80,115,.3)}
-  .lily-throat{fill:rgba(200,80,115,.1);stroke:rgba(200,80,115,.22);stroke-width:1}
+  .lily-petal{fill:rgba(217,79,116,.065);stroke:rgba(200,80,115,.24);stroke-width:1.15;stroke-linejoin:round}
+  .lily-petal-in{fill:rgba(217,79,116,.05);stroke:rgba(200,80,115,.21);stroke-width:1.05;stroke-linejoin:round}
+  .lily-vein{fill:none;stroke:rgba(200,80,115,.15);stroke-width:.85;stroke-linecap:round}
+  .lily-fil{fill:none;stroke:rgba(198,74,62,.34);stroke-width:1;stroke-linecap:round}
+  .lily-anther{fill:rgba(160,50,86,.42)}
+  .lily-speck{fill:rgba(180,60,100,.3)}
+  .lily-throat{fill:rgba(200,80,115,.09);stroke:rgba(200,80,115,.2);stroke-width:1}
   .lily-stem{fill:none;stroke:rgba(170,140,130,.22);stroke-width:1.4;stroke-linecap:round}
   .lily-leaf{fill:rgba(160,180,150,.1);stroke:rgba(150,175,140,.24);stroke-width:1.1;stroke-linejoin:round}
   .lily-bud{fill:rgba(217,79,116,.08);stroke:rgba(200,80,115,.22);stroke-width:1.1;stroke-linejoin:round}
@@ -61,11 +63,11 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:max(22px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));
     text-align:center;
-    transition:opacity .55s var(--ease-soft), transform .55s var(--ease), filter .55s var(--ease-soft);
+    transition:opacity .66s var(--ease-soft), transform .66s var(--ease), filter .66s var(--ease-soft);
   }
   .stage[hidden]{display:none}
-  .stage.leaving{opacity:0;transform:scale(.985) translateY(-6px);filter:blur(3px);pointer-events:none}
-  .stage.entering{opacity:0;transform:scale(1.012) translateY(8px);filter:blur(4px)}
+  .stage.leaving{opacity:0;transform:scale(.994) translateY(-4px);filter:blur(2px);pointer-events:none}
+  .stage.entering{opacity:0;transform:scale(1.006) translateY(6px);filter:blur(3px)}
   .stage.settled{opacity:1;transform:none;filter:none}
 
   /* ---------- intro: a real envelope ---------- */
@@ -85,10 +87,10 @@
     box-shadow:0 24px 36px -24px rgba(74,39,64,.5), 0 2px 5px -3px rgba(74,39,64,.2)}
   .env-note{position:absolute;left:7.5%;right:7.5%;top:10%;height:80%;z-index:2;border-radius:2px;
     background:linear-gradient(180deg,#fff 0%,#fffdfb 100%);
-    box-shadow:0 -8px 18px -12px rgba(74,39,64,.45), inset 0 0 0 1px rgba(74,39,64,.07);
+    box-shadow:0 -10px 22px -12px rgba(74,39,64,.55), inset 0 0 0 1px rgba(74,39,64,.09);
     padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:10px;
-    transition:transform 820ms cubic-bezier(.55,0,.2,1)}
-  .note-line{display:block;height:2px;border-radius:2px;background:rgba(74,39,64,.1)}
+    transition:transform 860ms cubic-bezier(.22,.78,.24,1)}
+  .note-line{display:block;height:2px;border-radius:2px;background:rgba(74,39,64,.16)}
   .note-line:nth-child(2){width:74%}
   .note-line:nth-child(3){width:88%}
   .env-front{position:absolute;inset:0;z-index:3;border-radius:3px;overflow:hidden;
@@ -99,9 +101,13 @@
   .env-mark{position:absolute;right:9%;bottom:8%;width:20%;opacity:.32}
   .env-flap{position:absolute;left:0;top:0;width:100%;height:64%;z-index:4;
     clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;
-    background:linear-gradient(180deg,#fffefa 0%,#fef9f1 54%,#fbf3e6 100%);
-    filter:drop-shadow(0 2px 2px rgba(74,39,64,.14));
-    transition:transform 880ms cubic-bezier(.5,0,.2,1)}
+    background:linear-gradient(180deg,#fffdf7 0%,#fdf7ec 56%,#f9f0e1 100%);
+    filter:drop-shadow(0 5px 4px rgba(74,39,64,.22))}
+  @keyframes flapOpen{
+    0%{transform:rotateX(0deg);z-index:4}
+    51.5%{transform:rotateX(88deg);z-index:4}
+    51.6%{transform:rotateX(90deg);z-index:0}
+    100%{transform:rotateX(168deg);z-index:0}}
   .env-flap::after{content:"";position:absolute;inset:0;
     background:linear-gradient(90deg,rgba(74,39,64,.06),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 80%,rgba(74,39,64,.06))}
   .env-seal{position:absolute;left:50%;top:calc(64% - 32px);width:64px;height:64px;z-index:5;
@@ -109,16 +115,16 @@
     border-radius:47% 53% 52% 48% / 51% 48% 53% 47%;
     background:radial-gradient(circle at 34% 26%,#e56d8e 0%,#b03158 58%,#8c1f43 100%);
     box-shadow:0 9px 16px -9px rgba(120,30,58,.9), inset 0 1px 2px rgba(255,255,255,.5), inset 0 -4px 7px rgba(88,18,44,.55);
-    transition:transform 560ms var(--ease), opacity 460ms ease}
+    transition:transform 700ms cubic-bezier(.32,.72,.24,1), opacity 560ms cubic-bezier(.4,0,.6,1)}
   .env-seal svg{width:84%;height:84%;display:block;overflow:visible;filter:drop-shadow(0 1px 1px rgba(96,20,48,.45))}
-  .swan-body{fill:rgba(255,255,255,.66)}
-  .swan-neck{fill:none;stroke:rgba(255,255,255,.66);stroke-width:5.2;stroke-linecap:round}
-  .swan-detail{fill:none;stroke:rgba(120,30,58,.3);stroke-width:1.7;stroke-linecap:round}
-  .swan-head{fill:rgba(255,255,255,.66)}
-  .swan-beak{fill:rgba(120,30,58,.5)}
-  #intro.opening .env-seal{transform:translateX(-50%) translateY(-14px) rotate(-9deg) scale(1.07);opacity:0}
-  #intro.opening .env-flap{transform:rotateX(-166deg)}
-  #intro.opening .env-note{transform:translate3d(0,-44%,0)}
+  .swan-line{fill:none;stroke:rgba(255,255,255,.9);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .swan-wing{fill:none;stroke:rgba(255,255,255,.74);stroke-width:1.5;stroke-linecap:round}
+  .swan-eye{fill:rgba(255,255,255,.92)}
+  #intro.opening .env-seal{transform:translateX(-50%) translateY(-22px) rotate(-12deg) scale(.94);opacity:0}
+  #intro.opening .env-flap{animation:flapOpen 980ms cubic-bezier(.52,.08,.3,1) 150ms forwards}
+  @keyframes captionOut{from{opacity:1}to{opacity:0}}
+  #intro.opening .intro-line,#intro.opening .skip{animation:captionOut .36s ease forwards}
+  #intro.opening .env-note{transform:translate3d(0,-46%,0);transition:transform 880ms cubic-bezier(.22,.78,.24,1) 520ms}
   .intro-line{margin:0;max-width:34ch;text-wrap:balance;font-size:clamp(.9rem,3.5vw,1rem);letter-spacing:.11em;text-transform:uppercase;
     line-height:1.7;color:var(--ink-faint);opacity:0;animation:lineIn 900ms 900ms var(--ease) both}
   @keyframes lineIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -162,7 +168,9 @@
     will-change:transform;
   }
   .btn-no.retired{pointer-events:none;opacity:0}
-  .aside{margin:clamp(26px,3.4vh,34px) 0 0;min-height:3.2em;max-width:26ch;
+  .nudge{margin:clamp(15px,2.2vh,20px) 0 0;font-size:clamp(.76rem,3.1vw,.85rem);
+    letter-spacing:.09em;color:rgba(74,39,64,.44);pointer-events:none;user-select:none}
+  .aside{margin:clamp(18px,2.6vh,26px) 0 0;min-height:3.2em;max-width:26ch;
     font-size:clamp(.9rem,3.6vw,1rem);line-height:1.5;color:var(--ink-faint);
     transition:opacity .4s var(--ease-soft), transform .4s var(--ease)}
   .aside.pop{animation:asidePop .5s var(--ease)}
@@ -229,49 +237,54 @@
 <div class="bg" aria-hidden="true">
   <svg class="lilies" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" focusable="false">
     <defs>
-      <symbol id="lilyBloom" viewBox="0 0 100 100">
+      <symbol id="lilyBloom" viewBox="0 0 120 120">
         <g>
-          <path class="lily-petal" d="M50 56 C45 46 42.5 31 45.5 15 C47 8 48.8 4 50 1.5 C51.2 4 53 8 54.5 15 C57.5 31 55 46 50 56 Z"/>
-          <path class="lily-petal" d="M50 56 C45 46 42.5 31 45.5 15 C47 8 48.8 4 50 1.5 C51.2 4 53 8 54.5 15 C57.5 31 55 46 50 56 Z" transform="rotate(120 50 56)"/>
-          <path class="lily-petal" d="M50 56 C45 46 42.5 31 45.5 15 C47 8 48.8 4 50 1.5 C51.2 4 53 8 54.5 15 C57.5 31 55 46 50 56 Z" transform="rotate(240 50 56)"/>
-          <path class="lily-petal" d="M50 54 C46.5 46 44.8 35 47 26 C48 21.5 49.3 19 50 17 C50.7 19 52 21.5 53 26 C55.2 35 53.5 46 50 54 Z" transform="rotate(60 50 56)"/>
-          <path class="lily-petal" d="M50 54 C46.5 46 44.8 35 47 26 C48 21.5 49.3 19 50 17 C50.7 19 52 21.5 53 26 C55.2 35 53.5 46 50 54 Z" transform="rotate(180 50 56)"/>
-          <path class="lily-petal" d="M50 54 C46.5 46 44.8 35 47 26 C48 21.5 49.3 19 50 17 C50.7 19 52 21.5 53 26 C55.2 35 53.5 46 50 54 Z" transform="rotate(300 50 56)"/>
-          <path class="lily-vein" d="M50 52 L50 8"/>
-          <path class="lily-vein" d="M50 52 L50 8" transform="rotate(120 50 56)"/>
-          <path class="lily-vein" d="M50 52 L50 8" transform="rotate(240 50 56)"/>
-          <circle class="lily-throat" cx="50" cy="56" r="6"/>
-          <g transform="rotate(30 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
-          <g transform="rotate(90 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
-          <g transform="rotate(150 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
-          <g transform="rotate(210 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
-          <g transform="rotate(270 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
-          <g transform="rotate(330 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
+          <path class="lily-petal" d="M60 58 C55 49 51.5 38 52.5 28 C53.5 17 57 8 62 2.5 C66.5 9 69 18 68.5 29 C68 39 64.5 49 60 58 Z"/>
+          <path class="lily-petal" d="M60 58 C55 49 51.5 38 52.5 28 C53.5 17 57 8 62 2.5 C66.5 9 69 18 68.5 29 C68 39 64.5 49 60 58 Z" transform="rotate(120 60 58)"/>
+          <path class="lily-petal" d="M60 58 C55 49 51.5 38 52.5 28 C53.5 17 57 8 62 2.5 C66.5 9 69 18 68.5 29 C68 39 64.5 49 60 58 Z" transform="rotate(240 60 58)"/>
+          <path class="lily-vein" d="M60 58 C60.4 40 61 20 62 4"/>
+          <path class="lily-vein" d="M60 58 C60.4 40 61 20 62 4" transform="rotate(120 60 58)"/>
+          <path class="lily-vein" d="M60 58 C60.4 40 61 20 62 4" transform="rotate(240 60 58)"/>
+          <path class="lily-petal-in" d="M60 58 C57 51 55 43 55.8 35 C56.6 27 58.8 20 62 15 C64.6 20 66.2 27 66 35 C65.6 43 63.2 51 60 58 Z" transform="rotate(60 60 58)"/>
+          <path class="lily-petal-in" d="M60 58 C57 51 55 43 55.8 35 C56.6 27 58.8 20 62 15 C64.6 20 66.2 27 66 35 C65.6 43 63.2 51 60 58 Z" transform="rotate(180 60 58)"/>
+          <path class="lily-petal-in" d="M60 58 C57 51 55 43 55.8 35 C56.6 27 58.8 20 62 15 C64.6 20 66.2 27 66 35 C65.6 43 63.2 51 60 58 Z" transform="rotate(300 60 58)"/>
+          <path class="lily-vein" d="M60 58 C60.6 45 61.4 28 62 16" transform="rotate(60 60 58)"/>
+          <path class="lily-vein" d="M60 58 C60.6 45 61.4 28 62 16" transform="rotate(180 60 58)"/>
+          <path class="lily-vein" d="M60 58 C60.6 45 61.4 28 62 16" transform="rotate(300 60 58)"/>
+          <path class="lily-throat" d="M60 53 C64.4 53 67.6 55.4 67.6 58 C67.6 60.8 64.4 63.2 60 63.2 C55.6 63.2 52.4 60.8 52.4 58 C52.4 55.4 55.6 53 60 53 Z"/>
+          <g transform="rotate(30 60 58)"><path class="lily-fil" d="M60 58 C61.4 50 62.8 42 64 34.4"/><ellipse class="lily-anther" cx="64.4" cy="30.6" rx="2.2" ry="3.9" transform="rotate(14 64.4 30.6)"/></g>
+          <g transform="rotate(90 60 58)"><path class="lily-fil" d="M60 58 C61.4 50 62.8 42 64 34.4"/><ellipse class="lily-anther" cx="64.4" cy="30.6" rx="2.2" ry="3.9" transform="rotate(14 64.4 30.6)"/></g>
+          <g transform="rotate(150 60 58)"><path class="lily-fil" d="M60 58 C61.4 50 62.8 42 64 34.4"/><ellipse class="lily-anther" cx="64.4" cy="30.6" rx="2.2" ry="3.9" transform="rotate(14 64.4 30.6)"/></g>
+          <g transform="rotate(210 60 58)"><path class="lily-fil" d="M60 58 C61.4 50 62.8 42 64 34.4"/><ellipse class="lily-anther" cx="64.4" cy="30.6" rx="2.2" ry="3.9" transform="rotate(14 64.4 30.6)"/></g>
+          <g transform="rotate(270 60 58)"><path class="lily-fil" d="M60 58 C61.4 50 62.8 42 64 34.4"/><ellipse class="lily-anther" cx="64.4" cy="30.6" rx="2.2" ry="3.9" transform="rotate(14 64.4 30.6)"/></g>
+          <g transform="rotate(330 60 58)"><path class="lily-fil" d="M60 58 C61.4 50 62.8 42 64 34.4"/><ellipse class="lily-anther" cx="64.4" cy="30.6" rx="2.2" ry="3.9" transform="rotate(14 64.4 30.6)"/></g>
+          <circle class="lily-speck" cx="60.6" cy="40" r=".9"/><circle class="lily-speck" cx="63.4" cy="42.6" r=".8"/>
+          <circle class="lily-speck" cx="57.8" cy="42.8" r=".8"/><circle class="lily-speck" cx="59.4" cy="37" r=".7"/>
+          <circle class="lily-speck" cx="62.4" cy="36.8" r=".7"/>
         </g>
       </symbol>
 
       <symbol id="lilySprig" viewBox="0 0 100 100">
         <g>
-          <path class="lily-stem" d="M50 96 C50 78 49 60 50 44"/>
-          <path class="lily-leaf" d="M50 74 C37 71 28.5 60 26 49 C39.5 51 48 62 50 74 Z"/>
-          <path class="lily-leaf" d="M50 62 C63 59 71.5 48 74 37 C60.5 39 52 50 50 62 Z"/>
-          <path class="lily-bud" d="M50 44 C45.5 34 47 24 50 16 C53 24 54.5 34 50 44 Z"/>
-          <path class="lily-bud" d="M50 44 C46 37 45 30 45.5 24 C49 29 50.5 36 50 44 Z"/>
-          <path class="lily-bud" d="M50 44 C54 37 55 30 54.5 24 C51 29 49.5 36 50 44 Z"/>
+          <path class="lily-stem" d="M50 98 C50 80 50 62 50 47"/>
+          <path class="lily-leaf" d="M50 73 C42.5 69.5 36 61 32 50 C40 53.5 47 62.5 50 73 Z"/>
+          <path class="lily-leaf" d="M50 60 C57.5 56.5 64 48 68 37 C60 40.5 53 49.5 50 60 Z"/>
+          <path class="lily-bud" d="M50 47 C46.8 38 47.4 28.5 50 21 C52.6 28.5 53.2 38 50 47 Z"/>
+          <path class="lily-vein" d="M50 45 C49.6 37 49.8 29 50 23"/>
         </g>
       </symbol>
 
       <symbol id="swan" viewBox="0 0 64 64">
-        <path class="swan-body" d="M13 41 C13 34 20 29 30 29 C39 29 45 31 49 28 L57 24 C56 32 50 39 42 43 C33 47 18 47 13 41 Z"/>
-        <path class="swan-body" d="M28 30 C31 22 40 19 47 21 C44 27 37 31 28 30 Z"/>
-        <path class="swan-body" d="M21 34 C17 27 18 18 22.4 12 L26.4 13.4 C23.4 19 22.9 27 25.4 33 Z"/>
-        <circle class="swan-body" cx="24.2" cy="10.6" r="3.7"/>
-        <path class="swan-body" d="M21.6 8.9 L15.2 10.6 L21.6 12.4 Z"/>
+        <g transform="translate(32 32) scale(1.16) translate(-32 -32) translate(-2.3 4.9)">
+          <path class="swan-line" d="M55 33.6 C48.5 33 40 34.2 33 33.6 C30.2 33.3 28.8 32.4 28.6 31.2 C30 25.4 31 19 30.4 13.4 C30 9.6 28.2 7.2 25.6 7 C23.3 6.8 22 8.8 22.5 10.9 L17 12.2 L22.2 14.1 C24 17.9 24.5 23.4 23.2 27.6 C22.2 30.8 20.8 33.4 21.7 35.8 C23.2 40 27.6 43.6 32.6 44.6 C38.2 45.6 44.6 43.4 48.6 40 C51 38.2 52.4 35.8 55 33.6 Z"/>
+          <path class="swan-wing" d="M29.4 36.6 C34 38 40 38 45.6 35.4"/>
+          <circle class="swan-eye" cx="24.2" cy="9.6" r=".85"/>
+        </g>
       </symbol>
 
       <pattern id="lilyField" width="192" height="220" patternUnits="userSpaceOnUse">
-        <use href="#lilyBloom" x="12" y="14" width="68" height="68"/>
-        <use href="#lilyBloom" x="132" y="52" width="34" height="34"/>
+        <use href="#lilyBloom" x="8" y="10" width="74" height="74"/>
+        <use href="#lilyBloom" x="134" y="52" width="36" height="36"/>
         <use href="#lilySprig" x="106" y="140" width="58" height="58"/>
         <use href="#lilySprig" x="34" y="158" width="30" height="30"/>
       </pattern>
@@ -302,7 +315,7 @@
           </span>
         </div>
       </div>
-      <p class="intro-line" id="introLine">Ibrahim has something to ask you</p>
+      <p class="intro-line" id="introLine">New message specially for you</p>
     </div>
     <button class="skip" id="skip" type="button">tap to open</button>
   </section>
@@ -314,6 +327,7 @@
       <button class="btn btn-yes" id="yes" type="button">Yes</button>
       <button class="btn btn-no" id="no" type="button">No</button>
     </div>
+    <p class="nudge" id="nudge">Try saying no.</p>
     <p class="aside" id="aside" aria-live="polite"></p>
   </section>
 
@@ -368,7 +382,7 @@ const CONFIG = {
     "Okay. No has left the room."
   ],
   noRetired: "No's gone. Take your time, this page isn't going anywhere.",
-  introLine: "{from} has something to ask you"
+  introLine: "New message specially for you"
 };
 
 /* ============================ engine ============================ */
@@ -419,7 +433,7 @@ const CONFIG = {
     const nxt = stages[next];
     cur.classList.remove("settled");
     cur.classList.add("leaving");
-    setTimeout(() => { cur.hidden = true; cur.classList.remove("leaving"); }, 560);
+    setTimeout(() => { cur.hidden = true; cur.classList.remove("leaving"); }, 720);
 
     nxt.hidden = false;
     if (next === "ask") prepareNo();
@@ -455,8 +469,7 @@ const CONFIG = {
     introDone = true;
     introEl.classList.add("opening");
     if (reduceMotion) { setTimeout(() => goTo("ask"), 80); return; }
-    setTimeout(() => { flapEl.style.zIndex = "0"; }, 390);
-    setTimeout(() => goTo("ask"), 1260);
+    setTimeout(() => goTo("ask"), 1080);
   }
   introEl.addEventListener("pointerdown", endIntro, { passive: true });
   $("#skip").addEventListener("click", (e) => { e.stopPropagation(); endIntro(); });
@@ -509,7 +522,7 @@ const CONFIG = {
     const padB = Math.max(12, parseFloat(cs.paddingBottom) || 0);
     const maxX = Math.max(padL, a.width - noW - padR);
     const maxY = Math.max(padT, a.height - noH - padB);
-    const blockers = [boxOf(yesEl, 26), boxOf($("#question"), 18), boxOf($("#eyebrow"), 14), boxOf(aside, 14)];
+    const blockers = [boxOf(yesEl, 26), boxOf($("#question"), 18), boxOf($("#eyebrow"), 14), boxOf(aside, 14), boxOf($("#nudge"), 12)];
     const cols = 9, rows = 13;
     let best = null, bestScore = -1e9;
     for (let i = 0; i <= cols; i++) {
