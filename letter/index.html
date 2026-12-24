@@ -222,22 +222,36 @@
   @keyframes nameIn{0%{opacity:.28;filter:blur(6px)}55%{opacity:1}100%{opacity:1;filter:blur(0)}}
   @keyframes nudgePulse{0%,100%{opacity:.5}50%{opacity:1}}
 
-  /* ---------- slides: a short beat before the letter ---------- */
+  /* ---------- slides: the short opening, two lines a slide ---------- */
   #slides{overflow:hidden}
-  .slide-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(24px,4.4vh,38px);max-width:100%}
-  .slide-line{margin:0;max-width:19ch;text-wrap:balance;
+  .slide-bg{position:absolute;inset:-14%;z-index:0;pointer-events:none;
+    background-repeat:repeat;background-size:640px 640px;background-position:14% 22%;
+    opacity:.105;filter:saturate(.92)}
+  .slide-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(ellipse 46% 34% at 50% 50%,rgba(255,255,255,.97) 0%,rgba(255,255,255,.9) 52%,rgba(255,255,255,0) 100%),
+      radial-gradient(ellipse 80% 68% at 50% 46%,rgba(140,35,71,0) 56%,rgba(140,35,71,.055) 100%)}
+  .slide-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
+    gap:clamp(26px,4.8vh,40px);max-width:100%}
+  .slide-block{display:flex;flex-direction:column;justify-content:center;align-items:center;
+    gap:clamp(12px,1.9vh,20px);min-height:2.55em;max-width:min(100%,34rem);
     font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    font-weight:500;font-size:clamp(1.6rem,7.3vw,3rem);line-height:1.18;letter-spacing:-.016em;color:var(--plum);
-    opacity:0;transform:translateY(14px);
-    transition:opacity .78s var(--ease-soft), transform .78s var(--ease-soft)}
-  .slide-line.in{opacity:1;transform:none}
-  .slide-dots{display:flex;gap:9px;margin:0;height:6px;align-items:center}
-  .slide-dots i{width:5px;height:5px;border-radius:50%;background:rgba(140,35,71,.22);
-    transition:background .45s var(--ease-soft), transform .45s var(--ease-soft)}
-  .slide-dots i.on{background:var(--rose-ink);transform:scale(1.3)}
+    font-weight:500;font-size:clamp(1.5rem,6.6vw,3.2rem);line-height:1.2;letter-spacing:-.014em;
+    color:var(--plum);opacity:0;transform:translateY(16px);
+    transition:opacity .68s var(--ease-soft),transform .84s var(--ease)}
+  .slide-block p{margin:0;text-wrap:balance}
+  .slide-block.fromAbove{transform:translateY(-16px)}
+  .slide-block.in{opacity:1;transform:none}
+  .slide-block.out{opacity:0;transform:translateY(-20px);transition-duration:.3s}
+  .slide-progress{width:min(170px,44vw);height:2px;border-radius:2px;overflow:hidden;
+    background:rgba(140,35,71,.15)}
+  .slide-progress i{display:block;height:100%;width:0;border-radius:2px;
+    background:linear-gradient(90deg,var(--rose),var(--rose-ink));
+    transition:width .62s var(--ease-soft)}
   .slide-hint{margin:0;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-deep);
-    opacity:0;transition:opacity .7s var(--ease-soft) .3s;pointer-events:none;user-select:none}
-  .slide-hint.in{opacity:.5;animation:hintPulse 3.8s 1.4s var(--ease-soft) infinite}
+    opacity:0;transition:opacity .9s var(--ease-soft) .35s;pointer-events:none;user-select:none}
+  .slide-hint.in{opacity:.42;animation:hintBreathe 5.4s 1.2s var(--ease-soft) infinite}
+  @keyframes hintBreathe{0%,100%{opacity:.26}50%{opacity:.62}}
 
   /* ---------- letter: set like a letter on paper ---------- */
   #letter{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -298,7 +312,7 @@
     .btn-no{padding:16px 28px}
   }
   @media (min-width:900px){
-    .slide-line{max-width:26ch}
+    .slide-block{max-width:min(100%,38rem)}
     .btn{font-size:1.06rem}
     .btn-yes{padding:20px 54px}
     .btn-no{padding:19px 42px}
@@ -394,9 +408,11 @@
   </section>
 
   <section class="stage entering" id="slides" aria-label="Before the letter" hidden>
+    <div class="slide-bg" id="slideBg" aria-hidden="true"></div>
+    <div class="slide-vignette" aria-hidden="true"></div>
     <div class="slide-wrap">
-      <p class="slide-line" id="slideLine"></p>
-      <div class="slide-dots" id="slideDots" aria-hidden="true"></div>
+      <div class="slide-block" id="slideBlock"></div>
+      <div class="slide-progress" id="slideProgress" aria-hidden="true"><i></i></div>
       <p class="slide-hint" id="slideHint">tap to continue</p>
     </div>
   </section>
@@ -453,11 +469,14 @@ const CONFIG = {
   ],
   noRetired: "No's gone. Take your time, this page isn't going anywhere.",
   introLine: "New message specially for you",
-  /* the short lines shown one at a time before the letter */
+  /* the short opening: six slides, one sentence each, each arriving whole */
   slides: [
-    "I've been trying to say this for a while.",
-    "It didn't fit in a message.",
-    "So I made you this."
+    ["I've been trying to say this for a while."],
+    ["It didn't fit in a message."],
+    ["So I made you this."],
+    ["Every time I started writing it, I stopped."],
+    ["Not because I wasn't sure."],
+    ["Because I wanted it to be right."]
   ],
   slidesHint: "tap to continue",
   /* where those lines sit: "start" (before the envelope), "afterYes" (between the
@@ -763,31 +782,54 @@ const CONFIG = {
   });
 
 
-  /* ---- slides: the short lines between the answer and the letter ---- */
+  /* ---- slides: the short opening, one block a slide ---- */
   const slidesEl = $("#slides");
-  const slideLine = $("#slideLine");
+  const slideBlock = $("#slideBlock");
   const slideHint = $("#slideHint");
-  const slideDots = $("#slideDots");
+  const slideBar = $("#slideProgress").firstElementChild;
   let slideIndex = 0;
+  let slideToken = 0;
+  let slideDown = null;
   const slideTotal = Math.max(1, CONFIG.slides.length);
-  for (let i = 0; i < slideTotal; i++) slideDots.appendChild(document.createElement("i"));
   slideHint.textContent = CONFIG.slidesHint || "tap to continue";
 
-  function paintSlide() {
-    const dots = slideDots.children;
-    for (let i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i === slideIndex);
-    slideLine.classList.remove("in");
-    slideHint.classList.remove("in");
-    slideLine.textContent = fill(CONFIG.slides[slideIndex] || "");
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      slideLine.classList.add("in");
-      slideHint.classList.add("in");
-    }));
+  const lilySource = document.querySelector(".lilies");
+  if (lilySource) {
+    const bg = getComputedStyle(lilySource).backgroundImage;
+    if (bg && bg !== "none") $("#slideBg").style.backgroundImage = bg;
+  }
+
+  function buildBlock(lines, dir) {
+    slideBlock.textContent = "";
+    const list = Array.isArray(lines) ? lines : [lines || ""];
+    list.forEach((t) => {
+      const p = document.createElement("p");
+      p.textContent = fill(t);
+      slideBlock.appendChild(p);
+    });
+    slideBlock.classList.remove("in", "out", "fromAbove");
+    if (dir < 0) slideBlock.classList.add("fromAbove");
+    void slideBlock.offsetWidth;
+    requestAnimationFrame(() => slideBlock.classList.add("in"));
+  }
+
+  function paintSlide(dir) {
+    const token = ++slideToken;
+    slideBar.style.width = ((slideIndex + 1) / slideTotal * 100) + "%";
+    const lines = CONFIG.slides[slideIndex] || "";
+    if (slideBlock.childElementCount && !reduceMotion) {
+      slideBlock.classList.remove("in");
+      slideBlock.classList.add("out");
+      setTimeout(() => { if (token === slideToken) buildBlock(lines, dir); }, 260);
+    } else {
+      buildBlock(lines, dir);
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => slideHint.classList.add("in")));
   }
 
   function enterSlides() {
     slideIndex = 0;
-    paintSlide();
+    paintSlide(1);
     goTo("slides");
   }
 
@@ -799,7 +841,13 @@ const CONFIG = {
       return;
     }
     slideIndex++;
-    paintSlide();
+    paintSlide(1);
+  }
+
+  function prevSlide() {
+    if (stage !== "slides" || slideIndex === 0) return;
+    slideIndex--;
+    paintSlide(-1);
   }
 
   if (CONFIG.slidesAt === "start") {
@@ -808,15 +856,28 @@ const CONFIG = {
     slidesEl.hidden = false;
     slidesEl.classList.add("settled");
     stage = "slides";
-    paintSlide();
+    paintSlide(1);
   }
 
-  slidesEl.addEventListener("pointerdown", nextSlide, { passive: true });
+  slidesEl.addEventListener("pointerdown", (e) => {
+    slideDown = { x: e.clientX, y: e.clientY };
+  }, { passive: true });
+  slidesEl.addEventListener("pointerup", (e) => {
+    if (!slideDown) return;
+    const dx = e.clientX - slideDown.x, dy = e.clientY - slideDown.y;
+    slideDown = null;
+    if (Math.abs(dx) < 16 && Math.abs(dy) < 24) { nextSlide(); return; }
+    if (dx > 70 && Math.abs(dy) < 60) prevSlide();
+  }, { passive: true });
+  slidesEl.addEventListener("pointercancel", () => { slideDown = null; }, { passive: true });
   document.addEventListener("keydown", (e) => {
     if (stage !== "slides") return;
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight" || e.key === "Spacebar") {
       e.preventDefault();
       nextSlide();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prevSlide();
     }
   });
 
