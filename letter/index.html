@@ -222,6 +222,23 @@
   @keyframes nameIn{0%{opacity:.28;filter:blur(6px)}55%{opacity:1}100%{opacity:1;filter:blur(0)}}
   @keyframes nudgePulse{0%,100%{opacity:.5}50%{opacity:1}}
 
+  /* ---------- slides: a short beat before the letter ---------- */
+  #slides{overflow:hidden}
+  .slide-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(24px,4.4vh,38px);max-width:100%}
+  .slide-line{margin:0;max-width:19ch;text-wrap:balance;
+    font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-weight:500;font-size:clamp(1.6rem,7.3vw,3rem);line-height:1.18;letter-spacing:-.016em;color:var(--plum);
+    opacity:0;transform:translateY(14px);
+    transition:opacity .78s var(--ease-soft), transform .78s var(--ease-soft)}
+  .slide-line.in{opacity:1;transform:none}
+  .slide-dots{display:flex;gap:9px;margin:0;height:6px;align-items:center}
+  .slide-dots i{width:5px;height:5px;border-radius:50%;background:rgba(140,35,71,.22);
+    transition:background .45s var(--ease-soft), transform .45s var(--ease-soft)}
+  .slide-dots i.on{background:var(--rose-ink);transform:scale(1.3)}
+  .slide-hint{margin:0;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-deep);
+    opacity:0;transition:opacity .7s var(--ease-soft) .3s;pointer-events:none;user-select:none}
+  .slide-hint.in{opacity:.5;animation:hintPulse 3.8s 1.4s var(--ease-soft) infinite}
+
   /* ---------- letter: set like a letter on paper ---------- */
   #letter{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding-left:clamp(24px,6vw,34px);padding-right:clamp(24px,6vw,34px);
@@ -281,6 +298,7 @@
     .btn-no{padding:16px 28px}
   }
   @media (min-width:900px){
+    .slide-line{max-width:26ch}
     .btn{font-size:1.06rem}
     .btn-yes{padding:20px 54px}
     .btn-no{padding:19px 42px}
@@ -366,13 +384,21 @@
 
   <section class="stage entering" id="ask" aria-label="The question" hidden>
     <p class="eyebrow" id="eyebrow">Ibrahim has a question for you</p>
-    <h1 class="question" id="question">Will you be my wife, <span class="name">Menna</span>?</h1>
+    <h1 class="question" id="question">Will you be my everything, <span class="name">Menna</span>?</h1>
     <div class="actions" id="actions">
       <button class="btn btn-yes" id="yes" type="button">Yes</button>
       <button class="btn btn-no" id="no" type="button">No</button>
     </div>
     <p class="nudge" id="nudge">Try saying no.</p>
     <p class="aside" id="aside" aria-live="polite"></p>
+  </section>
+
+  <section class="stage entering" id="slides" aria-label="Before the letter" hidden>
+    <div class="slide-wrap">
+      <p class="slide-line" id="slideLine"></p>
+      <div class="slide-dots" id="slideDots" aria-hidden="true"></div>
+      <p class="slide-hint" id="slideHint">tap to continue</p>
+    </div>
   </section>
 
   <section class="stage entering" id="letter" aria-label="The letter" hidden>
@@ -407,7 +433,7 @@ const CONFIG = {
   herName: "Menna",
   fromName: "Ibrahim",
   eyebrow: "{from} has a question for you",
-  question: "Will you be my wife, {her}?",
+  question: "Will you be my everything, {her}?",
   letterKicker: "for {her}",
   salutation: "{her},",
   letter: [
@@ -426,7 +452,17 @@ const CONFIG = {
     "Okay. No has left the room."
   ],
   noRetired: "No's gone. Take your time, this page isn't going anywhere.",
-  introLine: "New message specially for you"
+  introLine: "New message specially for you",
+  /* the short lines shown one at a time before the letter */
+  slides: [
+    "I've been trying to say this for a while.",
+    "It didn't fit in a message.",
+    "So I made you this."
+  ],
+  slidesHint: "tap to continue",
+  /* where those lines sit: "start" (before the envelope), "afterYes" (between the
+     answer and the letter) or "beforeQuestion". One line, nothing else to change. */
+  slidesAt: "start"
 };
 
 /* ============================ engine ============================ */
@@ -437,7 +473,7 @@ const CONFIG = {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const app = $("#app");
-  const stages = { intro: $("#intro"), ask: $("#ask"), letter: $("#letter") };
+  const stages = { intro: $("#intro"), ask: $("#ask"), slides: $("#slides"), letter: $("#letter") };
   let stage = "intro";
 
   /* ---- text ---- */
@@ -522,8 +558,9 @@ const CONFIG = {
     if (introDone) return;
     introDone = true;
     introEl.classList.add("opening");
-    if (reduceMotion) { setTimeout(() => goTo("ask"), 80); return; }
-    setTimeout(() => goTo("ask"), 1080);
+    const first = CONFIG.slidesAt === "beforeQuestion" ? enterSlides : () => goTo("ask");
+    if (reduceMotion) { setTimeout(first, 80); return; }
+    setTimeout(first, 1080);
   }
   introEl.addEventListener("pointerdown", endIntro, { passive: true });
   $("#skip").addEventListener("click", (e) => { e.stopPropagation(); endIntro(); });
@@ -722,7 +759,65 @@ const CONFIG = {
       setTimeout(() => burst(cx, cy, 0.34, 1.35), 175);
       setTimeout(() => burst(cx, cy, 0.24, 0.7), 390);
     }
-    setTimeout(() => goTo("letter"), reduceMotion ? 120 : 820);
+    setTimeout(CONFIG.slidesAt === "afterYes" ? enterSlides : () => goTo("letter"), reduceMotion ? 120 : 820);
+  });
+
+
+  /* ---- slides: the short lines between the answer and the letter ---- */
+  const slidesEl = $("#slides");
+  const slideLine = $("#slideLine");
+  const slideHint = $("#slideHint");
+  const slideDots = $("#slideDots");
+  let slideIndex = 0;
+  const slideTotal = Math.max(1, CONFIG.slides.length);
+  for (let i = 0; i < slideTotal; i++) slideDots.appendChild(document.createElement("i"));
+  slideHint.textContent = CONFIG.slidesHint || "tap to continue";
+
+  function paintSlide() {
+    const dots = slideDots.children;
+    for (let i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i === slideIndex);
+    slideLine.classList.remove("in");
+    slideHint.classList.remove("in");
+    slideLine.textContent = fill(CONFIG.slides[slideIndex] || "");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      slideLine.classList.add("in");
+      slideHint.classList.add("in");
+    }));
+  }
+
+  function enterSlides() {
+    slideIndex = 0;
+    paintSlide();
+    goTo("slides");
+  }
+
+  function nextSlide() {
+    if (stage !== "slides") return;
+    if (slideIndex >= slideTotal - 1) {
+      goTo(CONFIG.slidesAt === "start" ? "intro"
+         : CONFIG.slidesAt === "beforeQuestion" ? "ask" : "letter");
+      return;
+    }
+    slideIndex++;
+    paintSlide();
+  }
+
+  if (CONFIG.slidesAt === "start") {
+    stages.intro.hidden = true;
+    stages.intro.classList.remove("settled");
+    slidesEl.hidden = false;
+    slidesEl.classList.add("settled");
+    stage = "slides";
+    paintSlide();
+  }
+
+  slidesEl.addEventListener("pointerdown", nextSlide, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (stage !== "slides") return;
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight" || e.key === "Spacebar") {
+      e.preventDefault();
+      nextSlide();
+    }
   });
 
   /* ---- confetti: canvas, no library ---- */
