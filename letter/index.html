@@ -36,13 +36,15 @@
   /* ---------- white ground + vector lily field (no images, no requests) ---------- */
   .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
   .lilies{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:.95}
-  .lily-petal{fill:rgba(217,79,116,.05);stroke:rgba(200,80,115,.13);stroke-width:1.1;stroke-linejoin:round}
-  .lily-vein{fill:none;stroke:rgba(200,80,115,.09);stroke-width:.9;stroke-linecap:round}
-  .lily-stamen{fill:none;stroke:rgba(200,80,115,.13);stroke-width:1;stroke-linecap:round}
-  .lily-anther{fill:rgba(200,80,115,.11)}
-  .lily-stem{fill:none;stroke:rgba(170,140,130,.13);stroke-width:1.3;stroke-linecap:round}
-  .lily-leaf{fill:rgba(160,180,150,.06);stroke:rgba(160,180,150,.15);stroke-width:1.1;stroke-linejoin:round}
-  .lily-bud{fill:rgba(217,79,116,.05);stroke:rgba(200,80,115,.13);stroke-width:1.1;stroke-linejoin:round}
+  @media (min-width:820px){ .lily-scale{transform:scale(1.55);transform-origin:0 0} }
+  .lily-petal{fill:rgba(217,79,116,.07);stroke:rgba(200,80,115,.22);stroke-width:1.2;stroke-linejoin:round}
+  .lily-vein{fill:none;stroke:rgba(200,80,115,.13);stroke-width:.9;stroke-linecap:round}
+  .lily-fil{fill:none;stroke:rgba(200,80,115,.26);stroke-width:1.1;stroke-linecap:round}
+  .lily-anther{fill:rgba(200,80,115,.3)}
+  .lily-throat{fill:rgba(200,80,115,.1);stroke:rgba(200,80,115,.22);stroke-width:1}
+  .lily-stem{fill:none;stroke:rgba(170,140,130,.22);stroke-width:1.4;stroke-linecap:round}
+  .lily-leaf{fill:rgba(160,180,150,.1);stroke:rgba(150,175,140,.24);stroke-width:1.1;stroke-linejoin:round}
+  .lily-bud{fill:rgba(217,79,116,.08);stroke:rgba(200,80,115,.22);stroke-width:1.1;stroke-linejoin:round}
 
   #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
   /* white veil: fades the lily field where the words are; the page itself stays white */
@@ -229,21 +231,22 @@
     <defs>
       <symbol id="lilyBloom" viewBox="0 0 100 100">
         <g>
-          <path class="lily-petal" d="M50 53 C41 37 42 19 50 7 C58 19 59 37 50 53 Z"/>
-          <path class="lily-petal" d="M50 53 C41 37 42 19 50 7 C58 19 59 37 50 53 Z" transform="rotate(120 50 53)"/>
-          <path class="lily-petal" d="M50 53 C41 37 42 19 50 7 C58 19 59 37 50 53 Z" transform="rotate(240 50 53)"/>
-          <path class="lily-petal" d="M50 53 C44 41 45 28 50 19 C55 28 56 41 50 53 Z" transform="rotate(60 50 53)"/>
-          <path class="lily-petal" d="M50 53 C44 41 45 28 50 19 C55 28 56 41 50 53 Z" transform="rotate(180 50 53)"/>
-          <path class="lily-petal" d="M50 53 C44 41 45 28 50 19 C55 28 56 41 50 53 Z" transform="rotate(300 50 53)"/>
-          <path class="lily-vein" d="M50 50 L50 11"/>
-          <path class="lily-vein" d="M50 50 L50 11" transform="rotate(120 50 53)"/>
-          <path class="lily-vein" d="M50 50 L50 11" transform="rotate(240 50 53)"/>
-          <path class="lily-stamen" d="M50 52 C49 44 47.5 37 46 31"/>
-          <path class="lily-stamen" d="M50 52 C50 43 50 35 50 29"/>
-          <path class="lily-stamen" d="M50 52 C51 44 52.5 37 54 31"/>
-          <circle class="lily-anther" cx="46" cy="30" r="1.7"/>
-          <circle class="lily-anther" cx="50" cy="28" r="1.7"/>
-          <circle class="lily-anther" cx="54" cy="30" r="1.7"/>
+          <path class="lily-petal" d="M50 56 C45 46 42.5 31 45.5 15 C47 8 48.8 4 50 1.5 C51.2 4 53 8 54.5 15 C57.5 31 55 46 50 56 Z"/>
+          <path class="lily-petal" d="M50 56 C45 46 42.5 31 45.5 15 C47 8 48.8 4 50 1.5 C51.2 4 53 8 54.5 15 C57.5 31 55 46 50 56 Z" transform="rotate(120 50 56)"/>
+          <path class="lily-petal" d="M50 56 C45 46 42.5 31 45.5 15 C47 8 48.8 4 50 1.5 C51.2 4 53 8 54.5 15 C57.5 31 55 46 50 56 Z" transform="rotate(240 50 56)"/>
+          <path class="lily-petal" d="M50 54 C46.5 46 44.8 35 47 26 C48 21.5 49.3 19 50 17 C50.7 19 52 21.5 53 26 C55.2 35 53.5 46 50 54 Z" transform="rotate(60 50 56)"/>
+          <path class="lily-petal" d="M50 54 C46.5 46 44.8 35 47 26 C48 21.5 49.3 19 50 17 C50.7 19 52 21.5 53 26 C55.2 35 53.5 46 50 54 Z" transform="rotate(180 50 56)"/>
+          <path class="lily-petal" d="M50 54 C46.5 46 44.8 35 47 26 C48 21.5 49.3 19 50 17 C50.7 19 52 21.5 53 26 C55.2 35 53.5 46 50 54 Z" transform="rotate(300 50 56)"/>
+          <path class="lily-vein" d="M50 52 L50 8"/>
+          <path class="lily-vein" d="M50 52 L50 8" transform="rotate(120 50 56)"/>
+          <path class="lily-vein" d="M50 52 L50 8" transform="rotate(240 50 56)"/>
+          <circle class="lily-throat" cx="50" cy="56" r="6"/>
+          <g transform="rotate(30 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
+          <g transform="rotate(90 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
+          <g transform="rotate(150 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
+          <g transform="rotate(210 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
+          <g transform="rotate(270 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
+          <g transform="rotate(330 50 56)"><path class="lily-fil" d="M50 56 L50 16"/><ellipse class="lily-anther" cx="50" cy="12.2" rx="2.4" ry="3.8"/></g>
         </g>
       </symbol>
 
@@ -259,19 +262,21 @@
       </symbol>
 
       <symbol id="swan" viewBox="0 0 64 64">
-        <g transform="translate(32 32) scale(1.08) translate(-34 -27.4)">
-          <path class="swan-body" d="M11 22 C13 16 17 11 21 10 C24.4 9.2 26.8 11.6 26.8 15 C26.8 18 25.4 20.4 24.8 23.2 C24.2 26.2 25 29 27.8 30.2 C33.4 32.6 42 32 47.4 27.4 C51.4 24 53.6 18.6 54 13.4 C56.4 18 57 26 53 32.4 C48 40.4 37.4 44.8 27 44.4 C19 44 14.4 41.2 12.8 36.4 C11.2 31.4 12.8 25.6 15.8 21.4 C17 19.6 18.6 18 19.8 16.6 C16.4 17.6 13 19.6 11 22 Z"/>
-        </g>
+        <path class="swan-body" d="M13 41 C13 34 20 29 30 29 C39 29 45 31 49 28 L57 24 C56 32 50 39 42 43 C33 47 18 47 13 41 Z"/>
+        <path class="swan-body" d="M28 30 C31 22 40 19 47 21 C44 27 37 31 28 30 Z"/>
+        <path class="swan-body" d="M21 34 C17 27 18 18 22.4 12 L26.4 13.4 C23.4 19 22.9 27 25.4 33 Z"/>
+        <circle class="swan-body" cx="24.2" cy="10.6" r="3.7"/>
+        <path class="swan-body" d="M21.6 8.9 L15.2 10.6 L21.6 12.4 Z"/>
       </symbol>
 
       <pattern id="lilyField" width="192" height="220" patternUnits="userSpaceOnUse">
-        <use href="#lilyBloom" x="14" y="16" width="62" height="62"/>
-        <use href="#lilyBloom" x="134" y="54" width="30" height="30"/>
+        <use href="#lilyBloom" x="12" y="14" width="68" height="68"/>
+        <use href="#lilyBloom" x="132" y="52" width="34" height="34"/>
         <use href="#lilySprig" x="106" y="140" width="58" height="58"/>
         <use href="#lilySprig" x="34" y="158" width="30" height="30"/>
       </pattern>
     </defs>
-    <rect width="100%" height="100%" fill="url(#lilyField)"/>
+    <g class="lily-scale"><rect width="100%" height="100%" fill="url(#lilyField)"/></g>
   </svg>
 </div>
 
