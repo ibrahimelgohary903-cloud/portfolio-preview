@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fff5f6">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <title>A question for Menna</title>
 <style>
@@ -14,41 +14,43 @@
     --rose:#d94f74;
     --rose-deep:#a83459;
     --plum:#4a2740;
-    --paper:#fffaf7;
     --line:rgba(74,39,64,.14);
-    --shadow:0 18px 40px -18px rgba(122,44,73,.45);
+    --shadow:0 18px 40px -18px rgba(122,44,73,.38);
     --ease:cubic-bezier(.22,1,.36,1);
     --ease-soft:cubic-bezier(.4,0,.2,1);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overscroll-behavior:none}
+  html{background:#fff}
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     color:var(--ink);
-    background:#fff5f6;
+    background:#fff;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
     overflow:hidden;
     overscroll-behavior:none;
   }
-  /* soft light bed: layered gradients, no images, no external requests */
-  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-    background:
-      radial-gradient(120% 80% at 50% -10%, #ffe9ee 0%, rgba(255,233,238,0) 60%),
-      radial-gradient(90% 70% at 100% 100%, #f0e8ff 0%, rgba(240,232,255,0) 62%),
-      radial-gradient(80% 60% at 0% 90%, #fff1e2 0%, rgba(255,241,226,0) 60%),
-      linear-gradient(180deg,#fff8f9 0%,#fff5f6 55%,#fdf2f6 100%);
-  }
-  .blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55;will-change:transform}
-  .blob.b1{width:52vmax;height:52vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle at 40% 40%,#ffd0dd,rgba(255,208,221,0) 70%);animation:drift1 26s var(--ease-soft) infinite alternate}
-  .blob.b2{width:46vmax;height:46vmax;right:-16vmax;bottom:-18vmax;background:radial-gradient(circle at 60% 60%,#dcd0ff,rgba(220,208,255,0) 70%);animation:drift2 32s var(--ease-soft) infinite alternate}
-  .blob.b3{width:34vmax;height:34vmax;left:34%;bottom:-14vmax;background:radial-gradient(circle at 50% 50%,#ffe0c4,rgba(255,224,196,0) 70%);animation:drift3 24s var(--ease-soft) infinite alternate}
-  @keyframes drift1{to{transform:translate3d(6vmax,4vmax,0) scale(1.08)}}
-  @keyframes drift2{to{transform:translate3d(-5vmax,-3vmax,0) scale(1.06)}}
-  @keyframes drift3{to{transform:translate3d(3vmax,-4vmax,0) scale(1.1)}}
+
+  /* ---------- white ground + vector lily field (no images, no requests) ---------- */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
+  .lilies{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:.95}
+  .lily-petal{fill:rgba(217,79,116,.05);stroke:rgba(200,80,115,.13);stroke-width:1.1;stroke-linejoin:round}
+  .lily-vein{fill:none;stroke:rgba(200,80,115,.09);stroke-width:.9;stroke-linecap:round}
+  .lily-stamen{fill:none;stroke:rgba(200,80,115,.13);stroke-width:1;stroke-linecap:round}
+  .lily-anther{fill:rgba(200,80,115,.11)}
+  .lily-stem{fill:none;stroke:rgba(170,140,130,.13);stroke-width:1.3;stroke-linecap:round}
+  .lily-leaf{fill:rgba(160,180,150,.06);stroke:rgba(160,180,150,.15);stroke-width:1.1;stroke-linejoin:round}
+  .lily-bud{fill:rgba(217,79,116,.05);stroke:rgba(200,80,115,.13);stroke-width:1.1;stroke-linejoin:round}
 
   #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+  /* white veil: fades the lily field where the words are; the page itself stays white */
+  .veil{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
+    transition:opacity .9s var(--ease-soft);
+    background:radial-gradient(ellipse 58% 44% at 50% 47%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.88) 46%,rgba(255,255,255,0) 100%)}
+  .veil.wide{background:radial-gradient(ellipse 84% 88% at 50% 50%,rgba(255,255,255,.97) 0%,rgba(255,255,255,.93) 58%,rgba(255,255,255,0) 100%)}
+  .veil.on{opacity:1}
 
   #app{position:relative;z-index:1;height:100vh;height:100dvh;width:100%}
 
@@ -64,35 +66,68 @@
   .stage.entering{opacity:0;transform:scale(1.012) translateY(8px);filter:blur(4px)}
   .stage.settled{opacity:1;transform:none;filter:none}
 
-  /* ---------- intro ---------- */
+  /* ---------- intro: a real envelope ---------- */
   #intro{overflow:hidden}
-  .intro-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(26px,6vh,40px)}
-  .card{position:relative;width:clamp(150px,44vw,182px);aspect-ratio:1/.74;border-radius:16px;
-    background:linear-gradient(165deg,#fffdfc 0%,#fdf1f4 100%);
-    box-shadow:0 34px 56px -30px rgba(150,52,86,.55), inset 0 0 0 1px rgba(74,39,64,.06);
-    display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 20px 22px;
-    animation:cardIn 820ms var(--ease) both, cardFloat 5.2s 900ms var(--ease-soft) infinite alternate}
-  .card-line{display:block;height:2px;border-radius:2px;background:rgba(74,39,64,.14);transform-origin:0 50%;
-    animation:lineGrow 640ms var(--ease) both}
-  .card-line:nth-of-type(2){width:100%;animation-delay:120ms}
-  .card-line:nth-of-type(3){width:74%;animation-delay:220ms}
-  .card-line:nth-of-type(4){width:90%;animation-delay:320ms}
-  .card-seal{position:absolute;left:50%;top:-13%;transform:translateX(-50%);width:46px;height:46px;
-    border-radius:50%;display:grid;place-items:center;font-size:16px;line-height:1;color:#fff;
-    background:radial-gradient(circle at 34% 28%,#e2698a,#ad3559 74%);
-    box-shadow:0 12px 20px -12px rgba(140,40,70,.8), inset 0 1px 2px rgba(255,255,255,.45);
-    animation:sealPop 620ms 520ms var(--ease) both}
-  .card-seal span{transform:translateY(-.5px)}
-  @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
-  @keyframes cardFloat{to{transform:translateY(-7px)}}
-  @keyframes lineGrow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
-  @keyframes sealPop{0%{opacity:0;transform:translateX(-50%) scale(.5)}62%{opacity:1;transform:translateX(-50%) scale(1.1)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
-  .intro-line{margin:0;font-size:clamp(.95rem,3.6vw,1.05rem);letter-spacing:.14em;text-transform:uppercase;
-    color:var(--ink-faint);opacity:0;animation:lineIn 900ms 1320ms var(--ease) both}
+  .intro-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(30px,6vh,46px)}
+  .env-stage{width:clamp(272px,76vw,346px);perspective:1150px;perspective-origin:50% 40%;
+    animation:envFloat 6.6s var(--ease-soft) infinite alternate}
+  @keyframes envFloat{from{transform:translateY(3px)}to{transform:translateY(-7px)}}
+  .env{position:relative;width:100%;aspect-ratio:1/.66;transform:rotateX(11deg) rotateZ(-.5deg);
+    animation:envIn 950ms var(--ease) both}
+  @keyframes envIn{from{opacity:0;transform:rotateX(11deg) rotateZ(-.5deg) translateY(26px) scale(.93)}
+                   to{opacity:1;transform:rotateX(11deg) rotateZ(-.5deg)}}
+  .env-shadow{position:absolute;left:4%;right:4%;bottom:-7%;height:18%;border-radius:50%;z-index:0;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(74,39,64,.26),rgba(74,39,64,0) 72%);filter:blur(7px)}
+  .env-back{position:absolute;inset:0;z-index:1;border-radius:3px;
+    background:linear-gradient(180deg,#ffffff 0%,#fdfaf4 100%);
+    box-shadow:0 24px 36px -24px rgba(74,39,64,.5), 0 2px 5px -3px rgba(74,39,64,.2)}
+  .env-note{position:absolute;left:7.5%;right:7.5%;top:10%;height:80%;z-index:2;border-radius:2px;
+    background:linear-gradient(180deg,#fff 0%,#fffdfb 100%);
+    box-shadow:0 -8px 18px -12px rgba(74,39,64,.45), inset 0 0 0 1px rgba(74,39,64,.07);
+    padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+    transition:transform 820ms cubic-bezier(.55,0,.2,1)}
+  .note-line{display:block;height:2px;border-radius:2px;background:rgba(74,39,64,.1)}
+  .note-line:nth-child(2){width:74%}
+  .note-line:nth-child(3){width:88%}
+  .env-front{position:absolute;inset:0;z-index:3;border-radius:3px;overflow:hidden;
+    background:linear-gradient(177deg,#ffffff 0%,#fffdf9 58%,#fdf8ef 100%);
+    box-shadow:inset 0 0 0 1px rgba(74,39,64,.07), inset 0 -20px 28px -24px rgba(74,39,64,.4)}
+  .env-front::before{content:"";position:absolute;left:0;right:0;top:63.4%;height:16px;
+    background:linear-gradient(180deg,rgba(74,39,64,.075),rgba(74,39,64,.02) 42%,rgba(74,39,64,0))}
+  .env-mark{position:absolute;right:9%;bottom:8%;width:20%;opacity:.32}
+  .env-flap{position:absolute;left:0;top:0;width:100%;height:64%;z-index:4;
+    clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;
+    background:linear-gradient(180deg,#fffefa 0%,#fef9f1 54%,#fbf3e6 100%);
+    filter:drop-shadow(0 2px 2px rgba(74,39,64,.14));
+    transition:transform 880ms cubic-bezier(.5,0,.2,1)}
+  .env-flap::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(74,39,64,.06),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 80%,rgba(74,39,64,.06))}
+  .env-seal{position:absolute;left:50%;top:calc(64% - 32px);width:64px;height:64px;z-index:5;
+    transform:translateX(-50%);display:grid;place-items:center;
+    border-radius:47% 53% 52% 48% / 51% 48% 53% 47%;
+    background:radial-gradient(circle at 34% 26%,#e56d8e 0%,#b03158 58%,#8c1f43 100%);
+    box-shadow:0 9px 16px -9px rgba(120,30,58,.9), inset 0 1px 2px rgba(255,255,255,.5), inset 0 -4px 7px rgba(88,18,44,.55);
+    transition:transform 560ms var(--ease), opacity 460ms ease}
+  .env-seal svg{width:84%;height:84%;display:block;overflow:visible;filter:drop-shadow(0 1px 1px rgba(96,20,48,.45))}
+  .swan-body{fill:rgba(255,255,255,.66)}
+  .swan-neck{fill:none;stroke:rgba(255,255,255,.66);stroke-width:5.2;stroke-linecap:round}
+  .swan-detail{fill:none;stroke:rgba(120,30,58,.3);stroke-width:1.7;stroke-linecap:round}
+  .swan-head{fill:rgba(255,255,255,.66)}
+  .swan-beak{fill:rgba(120,30,58,.5)}
+  #intro.opening .env-seal{transform:translateX(-50%) translateY(-14px) rotate(-9deg) scale(1.07);opacity:0}
+  #intro.opening .env-flap{transform:rotateX(-166deg)}
+  #intro.opening .env-note{transform:translate3d(0,-44%,0)}
+  .intro-line{margin:0;max-width:34ch;text-wrap:balance;font-size:clamp(.9rem,3.5vw,1rem);letter-spacing:.11em;text-transform:uppercase;
+    line-height:1.7;color:var(--ink-faint);opacity:0;animation:lineIn 900ms 900ms var(--ease) both}
   @keyframes lineIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .skip{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);
-    font:inherit;font-size:.8rem;letter-spacing:.06em;color:var(--ink-faint);background:none;border:0;
-    padding:10px 14px;cursor:pointer;opacity:0;animation:lineIn 600ms 900ms var(--ease) both}
+  .skip{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);
+    font:inherit;font-size:.82rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rose-deep);
+    background:none;border:0;padding:12px 16px;cursor:pointer;opacity:0;
+    animation:lineIn 600ms 1100ms var(--ease) both, hintPulse 3.4s 2000ms var(--ease-soft) infinite}
+  .skip::after{content:"";display:block;height:1px;margin:8px auto 0;width:0;background:currentColor;opacity:.55;
+    animation:hintRule 3.4s 2000ms var(--ease-soft) infinite}
+  @keyframes hintPulse{0%,100%{opacity:.62}50%{opacity:1}}
+  @keyframes hintRule{0%,100%{width:0}50%{width:100%}}
   .skip:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:8px}
 
   /* ---------- question ---------- */
@@ -118,9 +153,9 @@
   .btn-yes:active{transform:scale(.97)}
   .btn-yes:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
   .btn-no{
-    position:absolute;left:0;top:0;padding:17px 34px;color:var(--ink-soft);
-    border:1px solid rgba(74,39,64,.2);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-    box-shadow:0 8px 18px -14px rgba(74,39,64,.55);
+    position:absolute;left:0;top:0;padding:17px 34px;color:var(--ink-soft);pointer-events:none;
+    border:1px solid rgba(74,39,64,.26);background:#fff;
+    box-shadow:0 10px 22px -16px rgba(74,39,64,.75), 0 1px 0 rgba(255,255,255,.9) inset;
     transition:transform .3s var(--ease), opacity .4s var(--ease-soft), color .3s linear;
     will-change:transform;
   }
@@ -131,25 +166,37 @@
   .aside.pop{animation:asidePop .5s var(--ease)}
   @keyframes asidePop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  /* ---------- letter ---------- */
-  #letter{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:max(34px,env(safe-area-inset-top));padding-bottom:max(44px,env(safe-area-inset-bottom))}
-  .letter{width:100%;max-width:33rem;margin:0 auto;text-align:left}
-  .letter-head{display:flex;align-items:center;gap:12px;margin:0 0 clamp(20px,3.4vh,30px)}
-  .heart-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;
+  /* ---------- letter: set like a letter on paper ---------- */
+  #letter{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding-left:clamp(24px,6vw,34px);padding-right:clamp(24px,6vw,34px);
+    padding-top:max(46px,calc(env(safe-area-inset-top) + 14px));padding-bottom:max(56px,calc(env(safe-area-inset-bottom) + 18px))}
+  .letter{width:100%;max-width:30rem;margin:auto;text-align:left}
+  .letter-head{display:flex;align-items:center;gap:12px;margin:0 0 clamp(26px,4vh,36px)}
+  .heart-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;
     background:radial-gradient(circle at 35% 30%,#f0809c,#c23e63);
     box-shadow:0 0 0 5px rgba(217,79,116,.12)}
-  .letter-head span{font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint)}
-  .letter p{margin:0 0 1.05em;
+  .letter-head span{font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-faint)}
+  .letter p{margin:0 0 1.2em;
     font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    font-size:clamp(1.04rem,4.4vw,1.19rem);line-height:1.72;color:#3a2833;letter-spacing:.002em}
-  .letter p.salutation{margin-bottom:1.1em;font-size:clamp(1.16rem,5vw,1.32rem);color:var(--plum)}
-  .letter .sign{margin-top:clamp(26px,4vh,36px);display:flex;flex-direction:column;gap:.15em}
-  .letter .sign .closing{font-style:italic;color:var(--ink-soft);margin:0}
-  .letter .sign .name{margin:0;font-size:clamp(1.5rem,6.2vw,1.75rem);letter-spacing:-.01em;color:var(--rose-deep);
+    font-size:clamp(1.06rem,4.5vw,1.19rem);line-height:1.8;color:#3a2833;
+    letter-spacing:.004em;font-feature-settings:"liga" 1,"kern" 1;text-wrap:pretty}
+  .letter p.salutation{margin:0 0 1.5em;font-size:clamp(1.24rem,5.4vw,1.42rem);line-height:1.2;
+    color:var(--plum);letter-spacing:-.012em}
+  #letterBody p:first-child{font-size:clamp(1.12rem,4.9vw,1.27rem);line-height:1.72}
+  #letterBody p:last-child{margin-bottom:0}
+  .letter .sign{margin-top:clamp(30px,4.8vh,44px);display:flex;flex-direction:column;gap:.22em}
+  .letter .sign .closing{font-style:italic;color:var(--ink-soft);margin:0;font-size:clamp(1rem,4.2vw,1.1rem)}
+  .letter .sign .name{margin:0;font-size:clamp(1.6rem,6.6vw,1.9rem);letter-spacing:-.018em;color:var(--rose-deep);
     font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-  .letter .rule{width:38px;height:1px;background:var(--line);margin:0 0 clamp(22px,3.4vh,30px);border:0}
-  .reveal{opacity:0;transform:translateY(12px)}
-  .reveal.in{opacity:1;transform:none;transition:opacity .8s var(--ease-soft),transform .8s var(--ease)}
+  .letter .rule{width:34px;height:1px;background:var(--line);margin:0 0 clamp(22px,3.4vh,30px);border:0}
+  .lily-divider{display:flex;justify-content:center;margin:clamp(26px,3.8vh,38px) 0 0;opacity:.9}
+  .lily-divider svg{display:block}
+  .lily-divider .lily-bud{fill:rgba(217,79,116,.12);stroke:rgba(200,80,115,.42)}
+  .lily-divider .lily-leaf{fill:rgba(160,180,150,.14);stroke:rgba(150,175,140,.45)}
+  .lily-divider .lily-stem{stroke:rgba(170,140,130,.4)}
+  .reveal{opacity:0;transform:translateY(14px);filter:blur(2px)}
+  .reveal.in{opacity:1;transform:none;filter:blur(0);
+    transition:opacity .9s var(--ease-soft),transform .9s var(--ease),filter .9s var(--ease-soft)}
 
   @media (max-width:400px){
     .eyebrow{font-size:.72rem;letter-spacing:.14em}
@@ -161,30 +208,94 @@
     .btn{font-size:1.06rem}
     .btn-yes{padding:20px 54px}
     .btn-no{padding:19px 42px}
+    .letter{max-width:31rem}
+    .letter p{font-size:1.21rem;line-height:1.82}
+    .env-stage{width:372px}
   }
-  @media (min-height:820px){#letter{justify-content:center}}
+  @media (min-height:820px){#letter{padding-top:max(56px,calc(env(safe-area-inset-top) + 20px))}}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
       transition-duration:.01ms !important;scroll-behavior:auto !important}
-    .blob{animation:none}
-    .reveal{opacity:1;transform:none}
+    .reveal{opacity:1;transform:none;filter:none}
+    .env-stage{animation:none}
   }
 </style>
 </head>
 <body>
+
+<!-- white ground with a vector lily field: pure SVG paths, drawn once, tiled, no images -->
 <div class="bg" aria-hidden="true">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <svg class="lilies" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" focusable="false">
+    <defs>
+      <symbol id="lilyBloom" viewBox="0 0 100 100">
+        <g>
+          <path class="lily-petal" d="M50 53 C41 37 42 19 50 7 C58 19 59 37 50 53 Z"/>
+          <path class="lily-petal" d="M50 53 C41 37 42 19 50 7 C58 19 59 37 50 53 Z" transform="rotate(120 50 53)"/>
+          <path class="lily-petal" d="M50 53 C41 37 42 19 50 7 C58 19 59 37 50 53 Z" transform="rotate(240 50 53)"/>
+          <path class="lily-petal" d="M50 53 C44 41 45 28 50 19 C55 28 56 41 50 53 Z" transform="rotate(60 50 53)"/>
+          <path class="lily-petal" d="M50 53 C44 41 45 28 50 19 C55 28 56 41 50 53 Z" transform="rotate(180 50 53)"/>
+          <path class="lily-petal" d="M50 53 C44 41 45 28 50 19 C55 28 56 41 50 53 Z" transform="rotate(300 50 53)"/>
+          <path class="lily-vein" d="M50 50 L50 11"/>
+          <path class="lily-vein" d="M50 50 L50 11" transform="rotate(120 50 53)"/>
+          <path class="lily-vein" d="M50 50 L50 11" transform="rotate(240 50 53)"/>
+          <path class="lily-stamen" d="M50 52 C49 44 47.5 37 46 31"/>
+          <path class="lily-stamen" d="M50 52 C50 43 50 35 50 29"/>
+          <path class="lily-stamen" d="M50 52 C51 44 52.5 37 54 31"/>
+          <circle class="lily-anther" cx="46" cy="30" r="1.7"/>
+          <circle class="lily-anther" cx="50" cy="28" r="1.7"/>
+          <circle class="lily-anther" cx="54" cy="30" r="1.7"/>
+        </g>
+      </symbol>
+
+      <symbol id="lilySprig" viewBox="0 0 100 100">
+        <g>
+          <path class="lily-stem" d="M50 96 C50 78 49 60 50 44"/>
+          <path class="lily-leaf" d="M50 74 C37 71 28.5 60 26 49 C39.5 51 48 62 50 74 Z"/>
+          <path class="lily-leaf" d="M50 62 C63 59 71.5 48 74 37 C60.5 39 52 50 50 62 Z"/>
+          <path class="lily-bud" d="M50 44 C45.5 34 47 24 50 16 C53 24 54.5 34 50 44 Z"/>
+          <path class="lily-bud" d="M50 44 C46 37 45 30 45.5 24 C49 29 50.5 36 50 44 Z"/>
+          <path class="lily-bud" d="M50 44 C54 37 55 30 54.5 24 C51 29 49.5 36 50 44 Z"/>
+        </g>
+      </symbol>
+
+      <symbol id="swan" viewBox="0 0 64 64">
+        <g transform="translate(32 32) scale(1.08) translate(-34 -27.4)">
+          <path class="swan-body" d="M11 22 C13 16 17 11 21 10 C24.4 9.2 26.8 11.6 26.8 15 C26.8 18 25.4 20.4 24.8 23.2 C24.2 26.2 25 29 27.8 30.2 C33.4 32.6 42 32 47.4 27.4 C51.4 24 53.6 18.6 54 13.4 C56.4 18 57 26 53 32.4 C48 40.4 37.4 44.8 27 44.4 C19 44 14.4 41.2 12.8 36.4 C11.2 31.4 12.8 25.6 15.8 21.4 C17 19.6 18.6 18 19.8 16.6 C16.4 17.6 13 19.6 11 22 Z"/>
+        </g>
+      </symbol>
+
+      <pattern id="lilyField" width="192" height="220" patternUnits="userSpaceOnUse">
+        <use href="#lilyBloom" x="14" y="16" width="62" height="62"/>
+        <use href="#lilyBloom" x="134" y="54" width="30" height="30"/>
+        <use href="#lilySprig" x="106" y="140" width="58" height="58"/>
+        <use href="#lilySprig" x="34" y="158" width="30" height="30"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#lilyField)"/>
+  </svg>
 </div>
+
+<div class="veil" id="veil" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <main id="app">
   <section class="stage settled" id="intro" aria-label="Intro">
     <div class="intro-wrap">
-      <div class="card" aria-hidden="true">
-        <span class="card-seal"><span>&#9829;</span></span>
-        <span class="card-line"></span>
-        <span class="card-line"></span>
-        <span class="card-line"></span>
+      <div class="env-stage">
+        <div class="env" aria-hidden="true">
+          <span class="env-shadow"></span>
+          <span class="env-back"></span>
+          <span class="env-note">
+            <span class="note-line"></span><span class="note-line"></span><span class="note-line"></span>
+          </span>
+          <span class="env-front">
+            <svg class="env-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><use href="#lilySprig" width="100" height="100"/></svg>
+          </span>
+          <span class="env-flap"></span>
+          <span class="env-seal">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><use href="#swan" width="64" height="64"/></svg>
+          </span>
+        </div>
       </div>
       <p class="intro-line" id="introLine">Ibrahim has something to ask you</p>
     </div>
@@ -193,7 +304,7 @@
 
   <section class="stage entering" id="ask" aria-label="The question" hidden>
     <p class="eyebrow" id="eyebrow">Ibrahim has a question for you</p>
-    <h1 class="question" id="question">Will you be my girlfriend, <span class="name">Menna</span>?</h1>
+    <h1 class="question" id="question">Will you be my wife, <span class="name">Menna</span>?</h1>
     <div class="actions" id="actions">
       <button class="btn btn-yes" id="yes" type="button">Yes</button>
       <button class="btn btn-no" id="no" type="button">No</button>
@@ -210,7 +321,16 @@
         <p class="closing" id="closing">Yours, if you'll have me,</p>
         <p class="name" id="signature">Ibrahim</p>
       </div>
-      <hr class="rule">
+      <div class="lily-divider" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 100 100" fill="none">
+          <path d="M50 96 C50 78 49 60 50 44" stroke="rgba(200,80,115,.40)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M50 74 C37 71 28.5 60 26 49 C39.5 51 48 62 50 74 Z" fill="rgba(160,180,150,.18)" stroke="rgba(150,175,140,.45)" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M50 62 C63 59 71.5 48 74 37 C60.5 39 52 50 50 62 Z" fill="rgba(160,180,150,.18)" stroke="rgba(150,175,140,.45)" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M50 44 C45.5 34 47 24 50 16 C53 24 54.5 34 50 44 Z" fill="rgba(217,79,116,.12)" stroke="rgba(200,80,115,.42)" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M50 44 C46 37 45 30 45.5 24 C49 29 50.5 36 50 44 Z" fill="rgba(217,79,116,.10)" stroke="rgba(200,80,115,.34)" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M50 44 C54 37 55 30 54.5 24 C51 29 49.5 36 50 44 Z" fill="rgba(217,79,116,.10)" stroke="rgba(200,80,115,.34)" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
     </article>
   </section>
 </main>
@@ -224,7 +344,7 @@ const CONFIG = {
   herName: "Menna",
   fromName: "Ibrahim",
   eyebrow: "{from} has a question for you",
-  question: "Will you be my girlfriend, {her}?",
+  question: "Will you be my wife, {her}?",
   letterKicker: "for {her}",
   salutation: "{her},",
   letter: [
@@ -305,6 +425,9 @@ const CONFIG = {
       nxt.classList.add("settled");
     }));
     stage = next;
+    const veilEl = document.getElementById("veil");
+    veilEl.classList.toggle("on", next !== "intro");
+    veilEl.classList.toggle("wide", next === "letter");
     if (next === "letter") revealLetter();
   }
 
@@ -318,16 +441,20 @@ const CONFIG = {
     });
   }
 
-  /* ---- intro ---- */
+  /* ---- intro: the envelope sits there until she taps open ---- */
+  const introEl = stages.intro;
+  const flapEl = introEl.querySelector(".env-flap");
   let introDone = false;
   function endIntro() {
     if (introDone) return;
     introDone = true;
-    goTo("ask");
+    introEl.classList.add("opening");
+    if (reduceMotion) { setTimeout(() => goTo("ask"), 80); return; }
+    setTimeout(() => { flapEl.style.zIndex = "0"; }, 390);
+    setTimeout(() => goTo("ask"), 1260);
   }
-  const introTimer = setTimeout(endIntro, reduceMotion ? 700 : 3150);
-  $("#intro").addEventListener("pointerdown", () => { clearTimeout(introTimer); endIntro(); }, { passive: true });
-  $("#skip").addEventListener("click", (e) => { e.stopPropagation(); clearTimeout(introTimer); endIntro(); });
+  introEl.addEventListener("pointerdown", endIntro, { passive: true });
+  $("#skip").addEventListener("click", (e) => { e.stopPropagation(); endIntro(); });
 
   /* ---- the No button that cannot be caught ---- */
   const askEl = stages.ask;
@@ -479,6 +606,18 @@ const CONFIG = {
     dodge(null, null);
     noEl.blur();
   });
+  /* the No button has no pointer target at all: a tap near it moves it first */
+  function nearNo(x, y) {
+    const r = noEl.getBoundingClientRect();
+    if (Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) >= 104) return false;
+    const yr = yesEl.getBoundingClientRect();
+    if (x > yr.left - 8 && x < yr.right + 8 && y > yr.top - 8 && y < yr.bottom + 8) return false;
+    return true;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (stage !== "ask" || retired || !frozen) return;
+    if (nearNo(e.clientX, e.clientY)) dodge(e.clientX, e.clientY);
+  }, { passive: true });
   document.addEventListener("pointermove", (e) => {
     if (stage !== "ask" || retired || !frozen) return;
     const r = noEl.getBoundingClientRect();
@@ -523,7 +662,8 @@ const CONFIG = {
   function burst(x, y) {
     if (reduceMotion) { glow(); return; }
     sizeCanvas();
-    const colors = ["#d94f74", "#f08aa6", "#b98cf0", "#ffc98b", "#fff1f3", "#8f6bd8"];
+    /* palette tuned for white: no near-white flecks that would vanish */
+    const colors = ["#d94f74", "#f08aa6", "#b98cf0", "#ffb64d", "#8f6bd8", "#c2185b", "#e8b23a"];
     const n = window.innerWidth < 480 ? 110 : 170;
     for (let i = 0; i < n; i++) {
       const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
