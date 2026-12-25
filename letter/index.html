@@ -241,13 +241,15 @@
   .btn-yes:active{transform:scale(.97)}
   .btn-yes:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
   .btn-no{
-    position:absolute;left:0;top:0;padding:17px 34px;color:var(--ink-soft);pointer-events:none;
+    position:fixed;left:0;top:0;z-index:6;padding:17px 34px;color:var(--ink-soft);pointer-events:none;
     border:1px solid rgba(74,39,64,.26);background:#fff;
     box-shadow:0 10px 22px -16px rgba(74,39,64,.75), 0 1px 0 rgba(255,255,255,.9) inset;
     transition:transform .3s var(--ease), opacity .4s var(--ease-soft), color .3s linear;
     will-change:transform;
   }
   .btn-no.retired{pointer-events:none;opacity:0}
+  .btn-no[hidden]{display:none}
+  .btn-no.placing{transition:opacity .45s var(--ease-soft)}
   .nudge{margin:clamp(15px,2.2vh,20px) 0 0;font-size:clamp(.76rem,3.1vw,.85rem);
     letter-spacing:.09em;color:rgba(74,39,64,.44);pointer-events:none;user-select:none}
   .aside{margin:clamp(18px,2.6vh,26px) 0 0;min-height:3.2em;max-width:26ch;
@@ -255,14 +257,6 @@
     transition:opacity .4s var(--ease-soft), transform .4s var(--ease)}
   .aside.pop{animation:asidePop .5s var(--ease)}
   @keyframes asidePop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  #ask.settled .eyebrow{animation:riseIn .95s .05s var(--ease-soft) backwards}
-  #ask.settled .question{animation:riseIn 1.05s .18s var(--ease-soft) backwards}
-  #ask.settled .question .name{animation:nameIn 1.15s .3s var(--ease-soft) backwards}
-  #ask.settled .actions{animation:riseIn .95s .62s var(--ease-soft) backwards}
-  #ask.settled .btn-yes{animation:fadeIn .85s .78s var(--ease-soft) backwards}
-  #ask.settled .btn-no{animation:fadeIn .85s .92s var(--ease-soft) backwards}
-  #ask.settled .nudge{animation:fadeIn .95s 1.3s var(--ease-soft) backwards,
-    nudgePulse 4.8s 2.8s var(--ease-soft) infinite}
   @keyframes riseIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   @keyframes nameIn{0%{opacity:.28;filter:blur(6px)}55%{opacity:1}100%{opacity:1;filter:blur(0)}}
@@ -317,16 +311,30 @@
     color:var(--rose-ink);letter-spacing:-.012em}
   #letterBody p:first-child{font-size:clamp(1.12rem,4.9vw,1.27rem);line-height:1.72}
   #letterBody p:last-child{margin-bottom:0}
-  .letter .sign{margin-top:clamp(30px,4.8vh,44px);display:flex;flex-direction:column;gap:.22em}
-  .letter .sign .closing{font-style:italic;color:var(--rose-ink);margin:0;font-size:clamp(1rem,4.2vw,1.1rem)}
-  .letter .sign .name{margin:0;font-size:clamp(1.6rem,6.6vw,1.9rem);letter-spacing:-.018em;color:var(--rose-ink);
-    font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
   .letter .rule{width:34px;height:1px;background:var(--line);margin:0 0 clamp(22px,3.4vh,30px);border:0}
   .lily-divider{display:flex;justify-content:center;margin:clamp(26px,3.8vh,38px) 0 0;opacity:.9}
   .lily-divider svg{display:block}
   .lily-divider .lily-bud{fill:rgba(217,79,116,.12);stroke:rgba(200,80,115,.42)}
   .lily-divider .lily-leaf{fill:rgba(160,180,150,.14);stroke:rgba(150,175,140,.45)}
   .lily-divider .lily-stem{stroke:rgba(170,140,130,.4)}
+  /* the ask, set at the foot of the letter */
+  .ask-block{position:relative;margin-top:clamp(40px,6.6vh,60px);
+    padding-bottom:clamp(18px,3.4vh,28px);text-align:left}
+  .ask-block .eyebrow{margin:0 0 clamp(12px,2.2vh,18px);font-family:inherit;font-size:clamp(.72rem,2.9vw,.8rem);
+    letter-spacing:.19em;color:rgba(74,39,64,.52)}
+  .ask-block .question{font-size:clamp(1.68rem,7.2vw,2.3rem);line-height:1.12;max-width:19ch;color:var(--plum)}
+  .ask-block .actions{justify-content:flex-start;margin-top:clamp(24px,4vh,34px);min-height:56px}
+  .ask-block .nudge{margin:clamp(13px,2vh,17px) 0 0;font-family:inherit;
+    font-size:clamp(.76rem,3.1vw,.85rem);letter-spacing:.09em;color:rgba(74,39,64,.44)}
+  .ask-block .aside{margin:clamp(14px,2.2vh,20px) 0 0;max-width:30ch;font-family:inherit;
+    font-size:clamp(.9rem,3.6vw,1rem);line-height:1.5;color:var(--ink-faint)}
+  .ask-block.in .eyebrow{animation:riseIn .9s .05s var(--ease-soft) backwards}
+  .ask-block.in .question{animation:riseIn 1s .16s var(--ease-soft) backwards}
+  .ask-block.in .actions{animation:riseIn .9s .52s var(--ease-soft) backwards}
+  .ask-block.in .btn-yes{animation:fadeIn .8s .64s var(--ease-soft) backwards}
+  .ask-block.in .nudge{animation:fadeIn .9s 1.05s var(--ease-soft) backwards,
+    nudgePulse 4.8s 2.8s var(--ease-soft) infinite}
+  .ask-block.answered .nudge{animation:none;opacity:0;transition:opacity .5s var(--ease-soft)}
   .reveal{opacity:0;transform:translateY(14px);filter:blur(2px)}
   .reveal.in{opacity:1;transform:none;filter:blur(0);
     transition:opacity .9s var(--ease-soft),transform .9s var(--ease),filter .9s var(--ease-soft)}
@@ -472,17 +480,6 @@
     <button class="skip" id="skip" type="button">tap to open</button>
   </section>
 
-  <section class="stage entering" id="ask" aria-label="The question" hidden>
-    <p class="eyebrow" id="eyebrow">Ibrahim has a question for you</p>
-    <h1 class="question" id="question">Will you be my everything, <span class="name">Menna</span>?</h1>
-    <div class="actions" id="actions">
-      <button class="btn btn-yes" id="yes" type="button">Yes</button>
-      <button class="btn btn-no" id="no" type="button">No</button>
-    </div>
-    <p class="nudge" id="nudge">Try saying no.</p>
-    <p class="aside" id="aside" aria-live="polite"></p>
-  </section>
-
   <section class="stage entering" id="slides" aria-label="Before the letter" hidden>
     <div class="slide-bg" id="slideBg" aria-hidden="true"></div>
     <div class="slide-vignette" aria-hidden="true"></div>
@@ -498,10 +495,6 @@
       <div class="letter-head"><span class="heart-dot" aria-hidden="true"></span><span>for Menna</span></div>
       <p class="salutation" id="salutation">Menna,</p>
       <div id="letterBody"></div>
-      <div class="sign reveal">
-        <p class="closing" id="closing">Yours, if you'll have me,</p>
-        <p class="name" id="signature">Ibrahim</p>
-      </div>
       <div class="lily-divider reveal" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 100 100" fill="none">
           <path d="M50 96 C50 78 49 60 50 44" pathLength="100" stroke="rgba(200,80,115,.40)" stroke-width="1.6" stroke-linecap="round"/>
@@ -512,8 +505,19 @@
           <path d="M50 44 C54 37 55 30 54.5 24 C51 29 49.5 36 50 44 Z" pathLength="100" fill="rgba(217,79,116,.10)" stroke="rgba(200,80,115,.34)" stroke-width="1.2" stroke-linejoin="round"/>
         </svg>
       </div>
+      <div class="ask-block reveal" id="ask" aria-label="The question">
+        <p class="eyebrow" id="eyebrow">Ibrahim has a question for you</p>
+        <h1 class="question" id="question">Will you be my everything, <span class="name">Menna</span>?</h1>
+        <div class="actions" id="actions">
+          <button class="btn btn-yes" id="yes" type="button">Yes</button>
+        </div>
+        <p class="nudge" id="nudge">Try saying no.</p>
+        <p class="aside" id="aside" aria-live="polite"></p>
+      </div>
     </article>
   </section>
+
+  <button class="btn btn-no" id="no" type="button" hidden>No</button>
 </main>
 
 <script>
@@ -531,11 +535,8 @@ const CONFIG = {
   letter: [
     "I'm not going to pretend this was easy to write. I rewrote it about six times, then built you a whole page instead, which tells you something about how much I wanted to get it right.",
     "Here's the honest version. Somewhere between the ordinary conversations and the small things you say that you probably don't think twice about, you became the person I look for first. You have a way of making a normal day feel like it has a good ending.",
-    "So this is me asking. Not for a big dramatic promise. For the real thing: the everyday version, the slow one, the one where we work it out as we go.",
-    "If you're smiling right now, that's already my favourite part."
+    "I'm not asking you for anything complicated. I just wanted you to hear it said properly, once, in a way you could come back to."
   ],
-  closing: "Yours, if you'll have me,",
-  signature: "Ibrahim",
   noLines: [
     "The No button is shy.",
     "It's running. That's a good sign.",
@@ -555,8 +556,8 @@ const CONFIG = {
     ["Because I wanted it to be right."]
   ],
   slidesHint: "tap to continue",
-  /* where those lines sit: "start" (before the envelope), "afterYes" (between the
-     answer and the letter) or "beforeQuestion". One line, nothing else to change. */
+  /* where those lines sit: "start" (before the envelope). One line, nothing else
+     to change. The letter follows the envelope, and the ask sits at its foot. */
   slidesAt: "start"
 };
 
@@ -568,7 +569,7 @@ const CONFIG = {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const app = $("#app");
-  const stages = { intro: $("#intro"), ask: $("#ask"), slides: $("#slides"), letter: $("#letter") };
+  const stages = { intro: $("#intro"), slides: $("#slides"), letter: $("#letter") };
   let stage = "intro";
 
   /* ---- text ---- */
@@ -589,8 +590,6 @@ const CONFIG = {
     qEl.textContent = q;
   }
   $("#salutation").textContent = fill(CONFIG.salutation);
-  $("#closing").textContent = fill(CONFIG.closing);
-  $("#signature").textContent = fill(CONFIG.signature);
   document.querySelector(".letter-head span:last-child").textContent = fill(CONFIG.letterKicker);
   document.title = "A question for " + CONFIG.herName;
   const bodyEl = $("#letterBody");
@@ -611,7 +610,6 @@ const CONFIG = {
     setTimeout(() => { cur.hidden = true; cur.classList.remove("leaving"); }, 720);
 
     nxt.hidden = false;
-    if (next === "ask") prepareNo();
     nxt.classList.add("entering");
     nxt.classList.remove("settled");
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -630,19 +628,19 @@ const CONFIG = {
   function revealLetter() {
     if (revealed) return;
     revealed = true;
-    const sign = document.querySelector(".sign");
     const divider = document.querySelector(".lily-divider");
     if (reduceMotion) {
       paras.forEach((p) => p.classList.add("in"));
-      sign.classList.add("in"); divider.classList.add("in");
+      divider.classList.add("in");
+      setTimeout(showAsk, 60);
       return;
     }
     /* a beat of silence, then the paragraphs in a rhythm */
     const START = 950, STEP = 165;
     paras.forEach((p, i) => setTimeout(() => p.classList.add("in"), START + i * STEP));
     const after = START + paras.length * STEP;
-    setTimeout(() => sign.classList.add("in"), after + 260);
-    setTimeout(() => divider.classList.add("in"), after + 680);
+    setTimeout(() => divider.classList.add("in"), after + 420);
+    setTimeout(showAsk, after + 820);
   }
 
   /* ---- intro: the envelope sits there until she taps open ---- */
@@ -653,7 +651,7 @@ const CONFIG = {
     if (introDone) return;
     introDone = true;
     introEl.classList.add("opening");
-    const first = CONFIG.slidesAt === "beforeQuestion" ? enterSlides : () => goTo("ask");
+    const first = () => goTo("letter");
     if (reduceMotion) { setTimeout(first, 80); return; }
     setTimeout(first, 1080);
   }
@@ -661,7 +659,20 @@ const CONFIG = {
   $("#skip").addEventListener("click", (e) => { e.stopPropagation(); endIntro(); });
 
   /* ---- the No button that cannot be caught ---- */
-  const askEl = stages.ask;
+  const askEl = $("#ask");
+  let askReady = false;
+  function askOn() { return stage === "letter" && askReady; }
+  function roamBox() { return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }; }
+  function showAsk() {
+    if (askReady) return;
+    askReady = true;
+    askEl.classList.add("in");
+    noEl.hidden = false;
+    noEl.classList.add("placing");
+    noEl.style.opacity = "0";
+    prepareNo();
+    requestAnimationFrame(() => { noEl.style.opacity = ""; });
+  }
   const yesEl = $("#yes");
   const noEl = $("#no");
   const aside = $("#aside");
@@ -673,8 +684,9 @@ const CONFIG = {
   window.__catches = 0;
 
   function freezeNo() {
-    const a = askEl.getBoundingClientRect();
+    const a = roamBox();
     const yr = yesEl.getBoundingClientRect();
+    noEl.hidden = false;
     noW = noEl.offsetWidth;
     noH = noEl.offsetHeight;
     if (!noW || !noH || !a.width) return;
@@ -690,7 +702,7 @@ const CONFIG = {
 
   function boxOf(el, pad) {
     const r = el.getBoundingClientRect();
-    const a = askEl.getBoundingClientRect();
+    const a = roamBox();
     return { l: r.left - a.left - pad, t: r.top - a.top - pad, r: r.right - a.left + pad, b: r.bottom - a.top + pad };
   }
   function hits(b, x, y, w, h) {
@@ -700,7 +712,8 @@ const CONFIG = {
   function dodge(px, py) {
     if (!frozen) freezeNo();
     if (retired) return;
-    const a = askEl.getBoundingClientRect();
+    noEl.classList.remove("placing");
+    const a = roamBox();
     const cs = getComputedStyle(askEl);
     const padL = Math.max(12, parseFloat(cs.paddingLeft) || 0);
     const padR = Math.max(12, parseFloat(cs.paddingRight) || 0);
@@ -782,7 +795,7 @@ const CONFIG = {
     yesScale = target;
   }
   askEl.addEventListener("pointermove", (e) => {
-    if (stage !== "ask" || retired) return;
+    if (!askOn() || retired) return;
     if (e.pointerType === "touch") return;
     const r = yesEl.getBoundingClientRect();
     const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
@@ -819,20 +832,24 @@ const CONFIG = {
     return true;
   }
   document.addEventListener("pointerdown", (e) => {
-    if (stage !== "ask" || retired || !frozen) return;
+    if (!askOn() || retired || !frozen) return;
     if (nearNo(e.clientX, e.clientY)) dodge(e.clientX, e.clientY);
   }, { passive: true });
   document.addEventListener("pointermove", (e) => {
-    if (stage !== "ask" || retired || !frozen) return;
+    if (!askOn() || retired || !frozen) return;
     const r = noEl.getBoundingClientRect();
     const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
     const reach = e.pointerType === "touch" ? 96 : 74;
     if (d < reach) dodge(e.clientX, e.clientY);
   }, { passive: true });
+  stages.letter.addEventListener("scroll", () => {
+    if (!askReady || retired || dodges > 0) return;
+    freezeNo();
+  }, { passive: true });
   window.addEventListener("resize", () => {
-    if (stage !== "ask" || !frozen || retired) return;
+    if (!askOn() || !frozen || retired) return;
     if (dodges === 0) { frozen = false; freezeNo(); return; }
-    const a = askEl.getBoundingClientRect();
+    const a = roamBox();
     if (noX + noW > a.width) noX = Math.max(12, a.width - noW - 12);
     if (noY + noH > a.height) noY = Math.max(12, a.height - noH - 12);
     noEl.style.transform = "translate3d(" + noX + "px," + noY + "px,0) scale(" + Math.pow(0.9, dodges).toFixed(3) + ")";
@@ -854,7 +871,14 @@ const CONFIG = {
       setTimeout(() => burst(cx, cy, 0.34, 1.35), 175);
       setTimeout(() => burst(cx, cy, 0.24, 0.7), 390);
     }
-    setTimeout(CONFIG.slidesAt === "afterYes" ? enterSlides : () => goTo("letter"), reduceMotion ? 120 : 820);
+    askEl.classList.add("answered");
+    aside.textContent = "";
+    aside.classList.remove("pop");
+    retired = true;
+    noEl.classList.add("retired");
+    noEl.disabled = true;
+    noEl.tabIndex = -1;
+    noEl.setAttribute("aria-hidden", "true");
   });
 
 
@@ -912,8 +936,7 @@ const CONFIG = {
   function nextSlide() {
     if (stage !== "slides") return;
     if (slideIndex >= slideTotal - 1) {
-      goTo(CONFIG.slidesAt === "start" ? "intro"
-         : CONFIG.slidesAt === "beforeQuestion" ? "ask" : "letter");
+      goTo(CONFIG.slidesAt === "start" ? "intro" : "letter");
       return;
     }
     slideIndex++;
