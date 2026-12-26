@@ -336,10 +336,14 @@
   #ask.settled .nudge{animation:fadeIn .95s 1.3s var(--ease-soft) backwards,
     nudgePulse 4.8s 2.8s var(--ease-soft) infinite}
   #ask.answered .nudge{animation:none;opacity:0;transition:opacity .5s var(--ease-soft)}
-  #hero .hero-message{margin:0;max-width:100%;font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    font-weight:500;font-size:clamp(2.25rem,11.2vw,5.75rem);line-height:1.04;letter-spacing:-.025em;
-    color:var(--plum);white-space:nowrap}
-  #hero.settled .hero-message{animation:riseIn 1.05s .18s var(--ease-soft) backwards}
+  #hero .hero-message{display:flex;flex-direction:column;align-items:center;gap:.03em;margin:0;max-width:100%;
+    font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-weight:500;font-size:clamp(2.25rem,11.2vw,5.75rem);line-height:1.1;letter-spacing:-.025em;color:var(--plum)}
+  #hero .hero-message span{display:block;opacity:0;transform:translateY(15px)}
+  #hero.settled .hero-message span{animation:riseIn .9s var(--ease-soft) both}
+  #hero.settled .hero-message span:nth-child(1){animation-delay:.12s}
+  #hero.settled .hero-message span:nth-child(2){animation-delay:.92s}
+  #hero.settled .hero-message span:nth-child(3){animation-delay:1.72s}
   .reveal{opacity:0;transform:translateY(14px);filter:blur(2px)}
   .reveal.in{opacity:1;transform:none;filter:blur(0);
     transition:opacity .9s var(--ease-soft),transform .9s var(--ease),filter .9s var(--ease-soft)}
@@ -511,7 +515,7 @@
   </section>
 
   <section class="stage entering" id="hero" aria-label="Final message" hidden>
-    <h1 class="hero-message">You complete me</h1>
+    <h1 class="hero-message"><span>You</span><span>complete</span><span>me</span></h1>
   </section>
 
   <button class="btn btn-no" id="no" type="button" hidden>No</button>
