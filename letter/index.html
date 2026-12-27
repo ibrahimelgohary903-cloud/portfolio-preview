@@ -271,6 +271,12 @@
   .btn-no.placing{transition:opacity .45s var(--ease-soft)}
   .nudge{margin:clamp(15px,2.2vh,20px) 0 0;font-size:clamp(.76rem,3.1vw,.85rem);
     letter-spacing:.09em;color:rgba(74,39,64,.44);pointer-events:none;user-select:none}
+  .notification-notice{position:fixed;z-index:2;left:50%;top:0;transform:translateX(-50%);
+    width:min(calc(100vw - 16px),31rem);margin:0;text-align:center;
+    font-size:clamp(.76rem,3.1vw,.85rem);line-height:1.45;letter-spacing:.01em;
+    color:#5f4759;pointer-events:none;user-select:none;opacity:1;visibility:visible;
+    animation:none;transition:none}
+  .notification-notice[hidden]{display:none}
   .aside{margin:clamp(18px,2.6vh,26px) 0 0;min-height:3.2em;max-width:26ch;
     font-size:clamp(.9rem,3.6vw,1rem);line-height:1.5;color:var(--ink-faint);
     transition:opacity .4s var(--ease-soft), transform .4s var(--ease)}
@@ -584,11 +590,12 @@
     <p class="eyebrow" id="eyebrow">Ibrahim has a question for you</p>
     <h1 class="question" id="question">Will you be my everything, <span class="name">Menna</span>?</h1>
     <div class="actions" id="actions">
-      <button class="btn btn-yes" id="yes" type="button">Yes</button>
+      <button class="btn btn-yes" id="yes" type="button" aria-describedby="notificationNotice">Yes</button>
     </div>
     <p class="nudge" id="nudge">Try saying no.</p>
     <p class="aside" id="aside" aria-live="polite"></p>
   </section>
+  <p class="notification-notice" id="notificationNotice" hidden>Yes lets Ibrahim know. Your answer and the time go to him through Web3Forms, and submissions from this page expire after seven days.</p>
 
   <section class="stage entering" id="hero" aria-label="Final message" hidden>
     <div class="hero-content">
@@ -684,6 +691,8 @@ const CONFIG = {
 
   const app = $("#app");
   const stages = { intro: $("#intro"), slides: $("#slides"), letter: $("#letter"), ask: $("#ask"), hero: $("#hero") };
+  const actionsEl = $("#actions");
+  const notificationNotice = $("#notificationNotice");
   let stage = "intro";
 
   /* ---- text ---- */
@@ -716,6 +725,49 @@ const CONFIG = {
   });
 
   /* ---- stage transitions ---- */
+  function positionNotificationNotice() {
+    const actionRect = actionsEl.getBoundingClientRect();
+    const noticeHeight = notificationNotice.getBoundingClientRect().height;
+    const gap = Math.max(48, Math.min(72, window.innerHeight * .08));
+    const maxTop = window.innerHeight - noticeHeight - 12;
+    const top = Math.max(8, Math.min(actionRect.bottom + gap, maxTop));
+    notificationNotice.style.top = top + "px";
+  }
+
+  function elementIsPainted(el) {
+    if (!el || !el.isConnected || el.hidden || !el.textContent.trim()) return false;
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const browserVisible = typeof el.checkVisibility !== "function" ||
+      el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    return browserVisible && style.display !== "none" && style.visibility === "visible" &&
+      Number(style.opacity) >= .99 && rect.width > 0 && rect.height > 0 &&
+      rect.left >= 0 && rect.right <= window.innerWidth &&
+      rect.top >= 0 && rect.bottom <= window.innerHeight;
+  }
+
+  function noticeAndYesArePainted() {
+    return document.visibilityState === "visible" && !stages.ask.hidden &&
+      Number(getComputedStyle(stages.ask).opacity) >= .99 &&
+      elementIsPainted(notificationNotice) && elementIsPainted(yesEl);
+  }
+
+  function enableYesWhenPainted() {
+    if (stage !== "ask" || saidYes) return;
+    if (!noticeAndYesArePainted()) {
+      requestAnimationFrame(enableYesWhenPainted);
+      return;
+    }
+    requestAnimationFrame(() => {
+      if (stage === "ask" && !saidYes && noticeAndYesArePainted()) {
+        yesEl.disabled = false;
+        yesEl.removeAttribute("tabindex");
+      } else if (stage === "ask" && !saidYes) {
+        requestAnimationFrame(enableYesWhenPainted);
+      }
+    });
+  }
+
   function goTo(next) {
     if (next === stage) return;
     const cur = stages[stage];
@@ -725,7 +777,19 @@ const CONFIG = {
     setTimeout(() => { cur.hidden = true; cur.classList.remove("leaving"); }, 720);
 
     nxt.hidden = false;
-    if (next === "ask") showNo();
+    if (next === "ask") {
+      yesEl.disabled = true;
+      yesEl.tabIndex = -1;
+      if (document.activeElement === yesEl) yesEl.blur();
+      notificationNotice.hidden = false;
+      positionNotificationNotice();
+      showNo();
+    }
+    if (next === "hero") {
+      notificationNotice.hidden = true;
+      yesEl.disabled = true;
+      yesEl.tabIndex = -1;
+    }
     nxt.classList.add("entering");
     nxt.classList.remove("settled");
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -733,6 +797,7 @@ const CONFIG = {
       nxt.classList.add("settled");
     }));
     stage = next;
+    if (next === "ask") enableYesWhenPainted();
     const veilEl = document.getElementById("veil");
     veilEl.classList.toggle("on", next !== "intro");
     veilEl.classList.toggle("wide", next === "letter");
@@ -987,6 +1052,10 @@ const CONFIG = {
   }, { passive: true });
   stages.letter.addEventListener("pointercancel", () => { letterDown = null; }, { passive: true });
   window.addEventListener("resize", () => {
+    if (stage === "ask" && !notificationNotice.hidden) {
+      positionNotificationNotice();
+      if (yesEl.disabled) enableYesWhenPainted();
+    }
     if (!askOn() || !frozen || retired) return;
     if (dodges === 0) { frozen = false; freezeNo(); return; }
     const a = roamBox();
@@ -1000,6 +1069,17 @@ const CONFIG = {
   yesEl.addEventListener("click", () => {
     if (saidYes) return;
     saidYes = true;
+    try {
+      void fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          access_key: "876a5424-4787-4e26-9afc-3f3274627eae",
+          subject: "Someone pressed Yes",
+          message: "Someone pressed Yes at " + new Date().toISOString()
+        })
+      }).catch(() => {});
+    } catch (_) {}
     yesEl.classList.add("bloom");
     const r = yesEl.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
