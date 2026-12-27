@@ -299,6 +299,7 @@
     color:var(--plum);opacity:0;transform:translateY(16px);
     transition:opacity .68s var(--ease-soft),transform .84s var(--ease)}
   .slide-block p{margin:0;text-wrap:balance}
+  #slides[aria-label="Before the question"] .slide-block{font-size:clamp(3rem,12vw,6rem);line-height:1.05;letter-spacing:-.02em}
   .slide-block.fromAbove{transform:translateY(-16px)}
   .slide-block.in{opacity:1;transform:none}
   .slide-block.out{opacity:0;transform:translateY(-20px);transition-duration:.3s}
@@ -666,10 +667,7 @@ const CONFIG = {
     ["Hi Menna."],
     ["I've been trying to say this for a while."],
     ["It didn't fit in a message."],
-    ["So I made you this."],
-    ["Every time I started writing it, I stopped."],
-    ["Not because I wasn't sure."],
-    ["Because I wanted it to be right."]
+    ["So I made you this."]
   ],
   slidesHint: "tap to continue",
   /* where those lines sit: "start" (before the envelope). One line, nothing else
@@ -973,7 +971,7 @@ const CONFIG = {
   }
   hintEl.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (stage === "letter" && hintInView()) goTo("ask");
+    if (stage === "letter" && hintInView()) enterPostLetterSlide();
   });
   stages.letter.addEventListener("pointerdown", (e) => {
     letterDown = { x: e.clientX, y: e.clientY };
@@ -985,7 +983,7 @@ const CONFIG = {
     if (Math.abs(dx) > 16 || Math.abs(dy) > 24) return;   /* that was a scroll */
     if (stage !== "letter" || !hintInView()) return;      /* still reading */
     if (!letterAtEnd()) return;                           /* the rest of the letter first */
-    goTo("ask");
+    enterPostLetterSlide();
   }, { passive: true });
   stages.letter.addEventListener("pointercancel", () => { letterDown = null; }, { passive: true });
   window.addEventListener("resize", () => {
@@ -1031,9 +1029,10 @@ const CONFIG = {
   const slideHint = $("#slideHint");
   const slideBar = $("#slideProgress").firstElementChild;
   let slideIndex = 0;
+  let postLetterSlideActive = false;
   let slideToken = 0;
   let slideDown = null;
-  const slideTotal = Math.max(1, CONFIG.slides.length);
+  const slideTotal = Math.max(1, CONFIG.slides.length + 1);
   slideHint.textContent = CONFIG.slidesHint || "tap to continue";
 
   const lilySource = document.querySelector(".lilies");
@@ -1074,14 +1073,32 @@ const CONFIG = {
   }
 
   function enterSlides() {
+    postLetterSlideActive = false;
     slideIndex = 0;
+    slidesEl.setAttribute("aria-label", "Before the letter");
     paintSlide(1);
     goTo("slides");
   }
 
+  function enterPostLetterSlide() {
+    postLetterSlideActive = true;
+    slideIndex = CONFIG.slides.length;
+    slidesEl.setAttribute("aria-label", "Before the question");
+    slideHint.classList.remove("in");
+    slideBar.style.width = ((slideIndex + 1) / slideTotal * 100) + "%";
+    goTo("slides");
+    buildBlock("so..,", 1);
+    requestAnimationFrame(() => requestAnimationFrame(() => slideHint.classList.add("in")));
+  }
+
   function nextSlide() {
     if (stage !== "slides") return;
-    if (slideIndex >= slideTotal - 1) {
+    if (postLetterSlideActive) {
+      postLetterSlideActive = false;
+      goTo("ask");
+      return;
+    }
+    if (slideIndex >= CONFIG.slides.length - 1) {
       goTo(CONFIG.slidesAt === "start" ? "intro" : "letter");
       return;
     }
@@ -1090,7 +1107,7 @@ const CONFIG = {
   }
 
   function prevSlide() {
-    if (stage !== "slides" || slideIndex === 0) return;
+    if (stage !== "slides" || postLetterSlideActive || slideIndex === 0) return;
     slideIndex--;
     paintSlide(-1);
   }
