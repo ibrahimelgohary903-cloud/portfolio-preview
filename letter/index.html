@@ -73,7 +73,7 @@
 
   /* ---------- intro: a real envelope, dark paper ---------- */
   #intro{overflow:hidden}
-  .intro-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(30px,6vh,46px)}
+  .intro-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(30px,6vh,46px)}
   .env-stage{--seal:clamp(70px,21.5vw,86px);width:clamp(272px,76vw,346px);perspective:1150px;perspective-origin:50% 38%;
     animation:envFloat 7.6s var(--ease-soft) infinite alternate}
   @keyframes envFloat{from{transform:translateY(3px) rotateZ(.15deg)}to{transform:translateY(-7px) rotateZ(-.18deg)}}
@@ -210,13 +210,17 @@
   .intro-line{margin:0;max-width:34ch;text-wrap:balance;font-size:clamp(.9rem,3.5vw,1rem);letter-spacing:.11em;text-transform:uppercase;
     line-height:1.7;color:var(--ink-faint);opacity:0;animation:lineIn 900ms 1000ms var(--ease) both}
   @keyframes lineIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .skip{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);
-    font:inherit;font-size:.82rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rose-deep);
-    background:none;border:0;padding:12px 16px;cursor:pointer;opacity:0;
-    animation:lineIn 600ms 1200ms var(--ease) both, hintPulse 3.4s 2200ms var(--ease-soft) infinite}
-  @keyframes hintPulse{0%,100%{opacity:.62}50%{opacity:1}}
-  @keyframes hintRule{0%,100%{width:0}50%{width:100%}}
-  .skip:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:8px}
+  .skip{position:absolute;top:calc(100% + 8px);left:0;right:0;margin:auto;width:max-content;max-width:calc(100vw - 48px);
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 14px;
+    font:inherit;font-size:.92rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--rose-deep);
+    background:rgba(255,255,255,.72);border:1px solid rgba(168,52,89,.2);border-radius:999px;
+    box-shadow:0 5px 15px rgba(74,39,64,.055);cursor:pointer;opacity:0;
+    animation:lineIn 600ms 1200ms var(--ease) both}
+  .skip::after,.slide-hint::after,.letter-hint::after{content:"→";display:grid;place-items:center;flex:none;
+    width:22px;height:22px;border-radius:50%;color:var(--rose-deep);background:rgba(168,52,89,.09);
+    font-size:1rem;line-height:1;letter-spacing:0;animation:cueArrowPulse 3.2s 1s var(--ease-soft) infinite}
+  @keyframes cueArrowPulse{0%,100%{transform:translateX(0);opacity:.62}50%{transform:translateX(2px);opacity:1}}
+  .skip:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:999px}
 
 
   #hero .hero-track-wrap{width:min(350px,calc(100vw - 48px));flex:none}
@@ -245,12 +249,13 @@
     font-weight:500;font-size:clamp(2.05rem,9.2vw,4.2rem);line-height:1.06;letter-spacing:-.022em;color:var(--plum);
     text-wrap:balance}
   .question .name{font-style:italic;color:var(--rose-ink);white-space:nowrap}
-  .actions{display:flex;align-items:center;justify-content:center;
-    margin-top:clamp(30px,5.5vh,48px);min-height:62px}
-  .btn{font:inherit;font-weight:600;font-size:1rem;letter-spacing:.01em;border-radius:999px;cursor:pointer;
+  .actions{position:relative;left:-62px;display:flex;align-items:center;justify-content:center;
+    margin-top:clamp(30px,5.5vh,48px);min-height:54px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;
+    font:inherit;font-weight:600;font-size:1rem;letter-spacing:.01em;border-radius:999px;cursor:pointer;
     -webkit-user-select:none;user-select:none;touch-action:manipulation}
   .btn-yes{
-    position:relative;padding:18px 44px;border:0;color:#fff;
+    position:relative;width:144px;height:54px;padding:0;border:0;color:#fff;
     background:linear-gradient(180deg,#e0567c,#c13c62);
     box-shadow:0 14px 26px -12px rgba(168,52,89,.75), inset 0 1px 0 rgba(255,255,255,.28);
     transition:transform .32s var(--ease), box-shadow .32s var(--ease), filter .2s linear;
@@ -260,7 +265,7 @@
   .btn-yes:active{transform:scale(.97)}
   .btn-yes:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
   .btn-no{
-    position:fixed;left:0;top:0;z-index:6;padding:17px 34px;color:var(--ink-soft);pointer-events:none;
+    position:fixed;left:0;top:0;z-index:6;width:108px;height:54px;min-height:48px;padding:0;color:var(--ink-soft);pointer-events:none;
     border:1px solid rgba(74,39,64,.26);background:#fff;
     box-shadow:0 10px 22px -16px rgba(74,39,64,.75), 0 1px 0 rgba(255,255,255,.9) inset;
     transition:transform .3s var(--ease), opacity .4s var(--ease-soft), color .3s linear;
@@ -269,7 +274,7 @@
   .btn-no.retired{pointer-events:none;opacity:0}
   .btn-no[hidden]{display:none}
   .btn-no.placing{transition:opacity .45s var(--ease-soft)}
-  .nudge{margin:clamp(15px,2.2vh,20px) 0 0;font-size:clamp(.76rem,3.1vw,.85rem);
+  .nudge{align-self:center;width:100%;margin:clamp(15px,2.2vh,20px) 0 0;text-align:center;font-size:clamp(.76rem,3.1vw,.85rem);
     letter-spacing:.09em;color:rgba(74,39,64,.44);pointer-events:none;user-select:none}
   .notification-notice{position:fixed;z-index:2;left:50%;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);
     width:min(calc(100vw - 16px),31rem);margin:0;text-align:center;
@@ -297,7 +302,7 @@
       radial-gradient(ellipse 46% 34% at 50% 50%,rgba(255,255,255,.97) 0%,rgba(255,255,255,.9) 52%,rgba(255,255,255,0) 100%),
       radial-gradient(ellipse 80% 68% at 50% 46%,rgba(140,35,71,0) 56%,rgba(140,35,71,.055) 100%)}
   .slide-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
-    gap:clamp(26px,4.8vh,40px);max-width:100%}
+    gap:clamp(16px,2.5vh,24px);max-width:100%}
   .slide-block{display:flex;flex-direction:column;justify-content:center;align-items:center;
     gap:clamp(12px,1.9vh,20px);min-height:2.55em;max-width:min(100%,34rem);
     font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
@@ -314,16 +319,21 @@
   .slide-progress i{display:block;height:100%;width:0;border-radius:2px;
     background:linear-gradient(90deg,var(--rose),var(--rose-ink));
     transition:width .62s var(--ease-soft)}
-  .slide-hint{margin:0;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-deep);
-    opacity:0;transition:opacity .9s var(--ease-soft) .35s;pointer-events:none;user-select:none}
-  .slide-hint.in{opacity:.42;animation:hintBreathe 5.4s 1.2s var(--ease-soft) infinite}
-  @keyframes hintBreathe{0%,100%{opacity:.26}50%{opacity:.62}}
+  .slide-hint{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;
+    margin:0;padding:8px 14px;border:1px solid rgba(168,52,89,.18);border-radius:999px;
+    background:rgba(255,255,255,.72);box-shadow:0 5px 15px rgba(74,39,64,.05);
+    font-size:.86rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--rose-deep);
+    opacity:0;transition:opacity .7s var(--ease-soft);pointer-events:none;user-select:none}
+  .slide-hint.in{opacity:1}
 
   /* ---------- letter: set like a letter on paper ---------- */
   #letter{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding-left:clamp(24px,6vw,34px);padding-right:clamp(24px,6vw,34px);
     padding-top:max(46px,calc(env(safe-area-inset-top) + 14px));padding-bottom:max(56px,calc(env(safe-area-inset-bottom) + 18px))}
-  .letter{width:100%;max-width:30rem;margin:auto;text-align:left}
+  .letter{box-sizing:border-box;width:100%;max-width:35rem;margin:clamp(12px,2.4vh,22px) auto;text-align:left;
+    padding:clamp(24px,5vw,42px);border:1px solid rgba(74,39,64,.12);border-radius:18px;
+    background:linear-gradient(180deg,#fffaf0 0%,#fff8e9 100%);
+    box-shadow:0 20px 46px -32px rgba(74,39,64,.34),inset 0 1px 0 rgba(255,255,255,.82)}
   .letter-head{display:flex;align-items:center;gap:12px;margin:0 0 clamp(26px,4vh,36px)}
   .heart-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;
     background:radial-gradient(circle at 35% 30%,#f0809c,#c23e63);
@@ -331,11 +341,11 @@
   .letter-head span{font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-faint)}
   .letter p{margin:0 0 1.2em;
     font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    font-size:clamp(1.06rem,4.5vw,1.19rem);line-height:1.8;color:var(--rose-ink);
+    font-size:clamp(1.1875rem,5vw,1.25rem);line-height:1.65;color:var(--plum);
     letter-spacing:.004em;font-feature-settings:"liga" 1,"kern" 1;text-wrap:pretty}
   .letter p.salutation{margin:0 0 1.5em;font-size:clamp(1.24rem,5.4vw,1.42rem);line-height:1.2;
     color:var(--rose-ink);letter-spacing:-.012em}
-  #letterBody p:first-child{font-size:clamp(1.12rem,4.9vw,1.27rem);line-height:1.72}
+  #letterBody p:first-child{font-size:clamp(1.1875rem,5vw,1.25rem);line-height:1.65}
   #letterBody p:last-child{margin-bottom:0}
   .letter .rule{width:34px;height:1px;background:var(--line);margin:0 0 clamp(22px,3.4vh,30px);border:0}
   .lily-divider{display:flex;justify-content:center;align-items:center;margin:clamp(10px,1.5vh,16px) 0 0;opacity:.9}
@@ -345,14 +355,14 @@
   .lily-spray .lily-upper{left:75px;top:2px;width:26px;height:28px;background-size:156px 156px;background-position:-122px -4px}
   .lily-spray .lily-side{left:67px;top:35px;width:38px;height:37px;background-size:128px 128px;background-position:-78px -71px}
   /* the way on, at the foot of the letter: the same cue the slides use */
-  .letter-hint{display:block;margin:clamp(30px,5vh,46px) auto 0;padding:16px 20px;
-    font-family:inherit;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
-    color:var(--rose-deep);background:none;border:0;cursor:pointer;
-    -webkit-user-select:none;user-select:none;
-    opacity:0;transition:opacity .9s var(--ease-soft) .35s}
-  .letter-hint.in{opacity:.56;animation:hintBreatheLetter 5.2s 1.2s var(--ease-soft) infinite}
-  @keyframes hintBreatheLetter{0%,100%{opacity:.38}50%{opacity:.74}}
-  .letter-hint:focus-visible{outline:2px solid var(--rose);outline-offset:6px;border-radius:8px}
+  .letter-hint{display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:100%;min-height:48px;
+    margin:clamp(14px,2.4vh,22px) auto 0;padding:8px 14px;border:1px solid rgba(168,52,89,.18);border-radius:999px;
+    background:rgba(255,255,255,.72);box-shadow:0 5px 15px rgba(74,39,64,.05);
+    font-family:inherit;font-size:.86rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--rose-deep);cursor:pointer;-webkit-user-select:none;user-select:none;
+    opacity:0;transition:opacity .7s var(--ease-soft)}
+  .letter-hint.in{opacity:1}
+  .letter-hint:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:999px}
 
   /* the question, arriving as its own moment */
   #ask.settled .eyebrow{animation:riseIn .95s .05s var(--ease-soft) backwards}
@@ -407,16 +417,12 @@
   @media (max-width:400px){
     .eyebrow{font-size:.72rem;letter-spacing:.14em}
     .question{font-size:clamp(1.95rem,8.9vw,2.4rem)}
-    .btn-yes{padding:17px 38px}
-    .btn-no{padding:16px 28px}
   }
   @media (min-width:900px){
     .slide-block{max-width:min(100%,38rem)}
     .btn{font-size:1.06rem}
-    .btn-yes{padding:20px 54px}
-    .btn-no{padding:19px 42px}
-    .letter{max-width:31rem}
-    .letter p{font-size:1.21rem;line-height:1.82}
+    .letter{max-width:35rem}
+    .letter p{font-size:1.21rem;line-height:1.7}
     .env-stage{width:372px}
   }
   @media (min-height:820px){#letter{padding-top:max(56px,calc(env(safe-area-inset-top) + 20px))}}
@@ -558,8 +564,8 @@
         </div>
       </div>
       <p class="intro-line" id="introLine">New message specially for you</p>
+      <button class="skip" id="skip" type="button">tap to open</button>
     </div>
-    <button class="skip" id="skip" type="button">tap to open</button>
   </section>
 
   <section class="stage entering" id="slides" aria-label="Before the letter" hidden>
@@ -756,6 +762,7 @@ const CONFIG = {
     }
     requestAnimationFrame(() => {
       if (stage === "ask" && !saidYes && noticeAndYesArePainted()) {
+        if (dodges === 0 && !retired) freezeNo();
         yesEl.disabled = false;
         yesEl.removeAttribute("tabindex");
       } else if (stage === "ask" && !saidYes) {
