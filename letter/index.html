@@ -485,6 +485,7 @@
   #desktopBackdrop{display:none}
   #countdownPaper{position:fixed;inset:0;z-index:2147483646;overflow:hidden;transform-origin:50% 50%;will-change:opacity;background:#fff;}
   #countdownPaper #countdownBackground{position:absolute!important;inset:0!important;z-index:0!important;}
+  #countdownFireworks{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
   #countdownGate{will-change:transform,opacity}
   html.countdown-only .countdown-slide-art{position:absolute;inset:-14%;z-index:0;pointer-events:none;opacity:.105;background-repeat:repeat;background-size:640px 640px;background-position:14% 22%;filter:saturate(.92);animation:none;will-change:auto}
   #countdownGate{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -566,6 +567,7 @@
 </div>
 
 
+<canvas id="countdownFireworks" aria-hidden="true"></canvas>
 <div id="countdownGate" aria-label="Countdown">
   <div id="countdownReadout" role="timer" aria-live="off" aria-atomic="true">
     <div class="countdown-card" role="group" aria-label="Days" data-value=""><span class="countdown-label">Days</span><div class="countdown-flip" aria-hidden="true"><span class="countdown-face face-top"><span>00</span></span><span class="countdown-face face-bottom"><span>00</span></span><span class="countdown-face face-front"><span>00</span></span><span class="countdown-face face-back"><span>00</span></span></div></div>
@@ -1538,6 +1540,67 @@ const CONFIG = {
   let syncInFlight=false;
   let syncTimer=null;
   function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+  function startFireworks(){
+    const canvas=document.getElementById("countdownFireworks");
+    const readout=document.getElementById("countdownReadout");
+    if(reduceMotion||!canvas||!readout)return;
+    const box=canvas.getBoundingClientRect(),clock=readout.getBoundingClientRect();
+    const width=Math.max(1,Math.round(box.width)),height=Math.max(1,Math.round(box.height));
+    canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext("2d",{alpha:true,desynchronized:true});
+    if(!ctx)return;
+    const colors=["#d6ad56","#a83459","#f2e8d7"];
+    const delays=[0,220,440],xOffsets=[.2,.5,.8],lifts=[30,44,34];
+    const launches=delays.map((delay,index)=>({
+      delay,index,
+      x:clock.left-box.left+clock.width*xOffsets[index],
+      fromY:clock.top-box.top+26,
+      toY:clock.top-box.top-lifts[index],
+      color:colors[index]
+    }));
+    const sparks=[];let began=null;
+    function frame(now){
+      if(began===null)began=now;
+      const elapsed=now-began;
+      ctx.clearRect(0,0,width,height);
+      let running=false;
+      for(const launch of launches){
+        const age=elapsed-launch.delay;
+        if(age>=0&&age<230){
+          running=true;
+          const t=age/230,eased=1-(1-t)*(1-t)*(1-t);
+          const y=launch.fromY+(launch.toY-launch.fromY)*eased;
+          ctx.globalAlpha=(1-t)*.78;
+          ctx.strokeStyle=launch.color;ctx.lineWidth=1.35;ctx.beginPath();
+          ctx.moveTo(launch.x,y+10);ctx.lineTo(launch.x,y);ctx.stroke();
+          ctx.globalAlpha=(1-t)*.9;ctx.fillStyle="#f2e8d7";ctx.beginPath();ctx.arc(launch.x,y,1.35,0,Math.PI*2);ctx.fill();
+        }
+        if(age>=230&&!launch.done){
+          launch.done=true;
+          for(let i=0;i<14;i++){
+            const angle=(Math.PI*2*i/14)+launch.index*.21;
+            const speed=92+(i%4)*19;
+            sparks.push({x:launch.x,y:launch.toY,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+              born:launch.delay+230,life:720+(i%4)*50,color:colors[(i+launch.index)%colors.length]});
+          }
+        }
+      }
+      for(let i=sparks.length-1;i>=0;i--){
+        const spark=sparks[i],age=elapsed-spark.born;
+        if(age<0){running=true;continue;}
+        const t=age/spark.life;
+        if(t>=1){sparks.splice(i,1);continue;}
+        running=true;
+        const seconds=age/1000,x=spark.x+spark.vx*seconds,y=spark.y+spark.vy*seconds+98*seconds*seconds;
+        ctx.globalAlpha=(1-t)*.86;ctx.strokeStyle=spark.color;ctx.lineWidth=1.4;
+        ctx.beginPath();ctx.moveTo(x-spark.vx*.05,y-spark.vy*.05);ctx.lineTo(x,y);ctx.stroke();
+        ctx.fillStyle=spark.color;ctx.beginPath();ctx.arc(x,y,1.35+(1-t)*.5,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+      if(running)requestAnimationFrame(frame);else ctx.clearRect(0,0,width,height);
+    }
+    requestAnimationFrame(frame);
+  }
   function alignTexture(source,target){
     if(!source||!target)return;
     const sourceRect=source.getBoundingClientRect(),targetRect=target.getBoundingClientRect();
@@ -1646,6 +1709,7 @@ const CONFIG = {
       document.getElementById("desktopBackdrop")?.remove();
       return;
     }
+    startFireworks();
     for(let index=0;index<flipCards.length;index++){
       setCardValue(flipCards[index],"00");
       await wait(130);
