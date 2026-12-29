@@ -472,10 +472,48 @@
     }
   }
 
+.opening-dot{color:#d6ad56}
+
+  html.countdown-only,html.countdown-only body{background:#050505;color:#f7f3f0}
+  html.countdown-only body{overflow:hidden;overscroll-behavior:none}
+  #countdownGate{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+    background:#050505;color:#f7f3f0;text-align:center}
+  #countdownReadout{display:flex;align-items:baseline;justify-content:center;gap:clamp(4px,1.7vw,12px);width:100%;max-width:100%;
+    font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(2.05rem,11vw,5rem);
+    font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.045em}
+  .countdown-group{display:inline-flex;align-items:baseline}
+  .countdown-digit,.countdown-separator{display:inline-block;transform-origin:center center}
+  .countdown-separator{margin-inline:clamp(1px,.25vw,3px);color:rgba(247,243,240,.62);font-weight:200}
+  #countdownLine{margin:clamp(15px,2.3vh,22px) 0 0;font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:clamp(.82rem,3.1vw,1rem);font-weight:300;letter-spacing:.04em;color:rgba(247,243,240,.78)}
+  #countdownDot{position:fixed;left:50%;top:50%;z-index:2;width:6px;height:6px;border-radius:50%;background:#d6ad56;
+    transform:translate(-50%,-50%) scale(0);pointer-events:none}
+  .countdown-period{visibility:hidden;color:#d6ad56}
+  @media(max-width:380px){#countdownReadout{gap:clamp(2px,1.15vw,5px);font-size:clamp(1.85rem,10.3vw,2.7rem)}}
+  @media(prefers-reduced-motion:reduce){#countdownLine{letter-spacing:.02em}}
 </style>
 <meta name="robots" content="noindex, nofollow">
+<script>
+(()=>{
+  document.documentElement.classList.add("countdown-only");
+})();
+</script>
 </head>
 <body>
+<div id="countdownGate" aria-label="Countdown">
+  <div id="countdownReadout" role="timer" aria-live="off" aria-atomic="true">
+    <span class="countdown-group" aria-label="days"><span class="countdown-digit" id="countdownDaysTens">0</span><span class="countdown-digit" id="countdownDaysOnes">0</span></span>
+    <span class="countdown-separator" aria-hidden="true">:</span>
+    <span class="countdown-group" aria-label="hours"><span class="countdown-digit" id="countdownHoursTens">0</span><span class="countdown-digit" id="countdownHoursOnes">0</span></span>
+    <span class="countdown-separator" aria-hidden="true">:</span>
+    <span class="countdown-group" aria-label="minutes"><span class="countdown-digit" id="countdownMinutesTens">0</span><span class="countdown-digit" id="countdownMinutesOnes">0</span></span>
+    <span class="countdown-separator" aria-hidden="true">:</span>
+    <span class="countdown-group" aria-label="seconds"><span class="countdown-digit" id="countdownSecondsTens">0</span><span class="countdown-digit" id="countdownSecondsOnes">0</span></span>
+  </div>
+  <p id="countdownLine">Not yet.</p>
+</div>
+<template id="normalPageTemplate">
 
 <!-- white ground with a vector lily field: pure SVG paths, drawn once, tiled, no images -->
 <div class="bg" aria-hidden="true">
@@ -1134,7 +1172,16 @@ const CONFIG = {
     const list = Array.isArray(lines) ? lines : [lines || ""];
     list.forEach((t) => {
       const p = document.createElement("p");
-      p.textContent = fill(t);
+      const text = fill(t);
+      if (slideIndex === 0 && text === "Hi Menna.") {
+        p.append(document.createTextNode("Hi Menna"));
+        const openingDot = document.createElement("span");
+        openingDot.className = "opening-dot";
+        openingDot.textContent = ".";
+        p.appendChild(openingDot);
+      } else {
+        p.textContent = text;
+      }
       slideBlock.appendChild(p);
     });
     slideBlock.classList.remove("in", "out", "fromAbove");
@@ -1402,6 +1449,140 @@ const CONFIG = {
       });
     });
   }
+})();
+</script>
+</template>
+<script>
+(()=>{
+  const target=Date.parse("2026-12-31T22:00:00Z");
+  const root=document.documentElement;
+  const gate=document.getElementById("countdownGate");
+  const template=document.getElementById("normalPageTemplate");
+  const digits=["countdownDaysTens","countdownDaysOnes","countdownHoursTens","countdownHoursOnes","countdownMinutesTens","countdownMinutesOnes","countdownSecondsTens","countdownSecondsOnes"].map(id=>document.getElementById(id));
+  let interval=null;
+  let transitionStarted=false;
+  let unlocked=false;
+  let serverAnchorEpoch=null;
+  let serverAnchorPerf=null;
+  let syncInFlight=false;
+  let syncTimer=null;
+  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+  function mountNormalPage(){
+    const fragment=template.content.cloneNode(true);
+    const inertScript=fragment.querySelector("script");
+    if(inertScript){
+      const liveScript=document.createElement("script");
+      liveScript.textContent=inertScript.textContent;
+      inertScript.replaceWith(liveScript);
+    }
+    document.body.appendChild(fragment);
+    template.remove();
+  }
+  function splitFirstSlidePeriod(){
+    return document.querySelector("#slideBlock .opening-dot");
+  }
+  async function transition(){
+    if(transitionStarted)return;
+    transitionStarted=true;
+    unlocked=true;
+    if(interval!==null)clearInterval(interval);
+    if(syncTimer!==null)clearTimeout(syncTimer);
+    mountNormalPage();
+    const period=splitFirstSlidePeriod();
+    const nodes=[...gate.querySelectorAll(".countdown-digit,.countdown-separator")];
+    const cx=window.innerWidth/2,cy=window.innerHeight/2;
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gatherDuration=reduced?220:480;
+    const gather=nodes.map(node=>{
+      const rect=node.getBoundingClientRect();
+      const dx=cx-(rect.left+rect.width/2),dy=cy-(rect.top+rect.height/2);
+      return node.animate([
+        {transform:"translate3d(0,0,0) scale(1)",color:getComputedStyle(node).color},
+        {transform:`translate3d(${dx}px,${dy}px,0) scale(.04)`,color:"#d6ad56"}
+      ],{duration:gatherDuration,easing:"cubic-bezier(.62,0,.32,1)",fill:"forwards"}).finished.catch(()=>{});
+    });
+    await Promise.all(gather);
+    gate.querySelector("#countdownReadout")?.remove();
+    gate.querySelector("#countdownLine")?.remove();
+    const dot=document.createElement("span");
+    dot.id="countdownDot";
+    dot.setAttribute("aria-hidden","true");
+    gate.appendChild(dot);
+    const pulseDuration=reduced?180:390;
+    await dot.animate([
+      {transform:"translate(-50%,-50%) scale(.76)"},
+      {transform:"translate(-50%,-50%) scale(1.24)"},
+      {transform:"translate(-50%,-50%) scale(.9)"},
+      {transform:"translate(-50%,-50%) scale(1)"}
+    ],{duration:pulseDuration,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}).finished.catch(()=>{});
+    if(period){
+      await wait(reduced?80:170);
+      const rect=period.getBoundingClientRect();
+      const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+      period.style.visibility="hidden";
+      const move=dot.animate([
+        {left:"50%",top:"50%",transform:"translate(-50%,-50%) scale(1)"},
+        {left:`${x}px`,top:`${y}px`,transform:"translate(-50%,-50%) scale(.72)"}
+      ],{duration:reduced?180:410,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+      const reveal=gate.animate([
+        {backgroundColor:"rgb(5,5,5)"},
+        {backgroundColor:"rgba(5,5,5,0)"}
+      ],{duration:reduced?180:380,easing:"ease-out",fill:"forwards"});
+      await Promise.all([move.finished.catch(()=>{}),reveal.finished.catch(()=>{})]);
+      period.style.visibility="visible";
+      period.style.color="#d6ad56";
+      dot.remove();
+      root.classList.remove("countdown-only");
+      gate.remove();
+      return;
+    }
+    const fade=gate.animate([{backgroundColor:"rgb(5,5,5)"},{backgroundColor:"rgba(5,5,5,0)"}],{duration:reduced?180:380,easing:"ease-out",fill:"forwards"});
+    await fade.finished.catch(()=>{});
+    root.classList.remove("countdown-only");
+    gate.remove();
+  }
+  function render(now){
+    const total=Math.max(0,Math.ceil((target-now)/1000));
+    const values=[Math.floor(total/86400),Math.floor(total%86400/3600),Math.floor(total%3600/60),total%60];
+    const text=values.map(value=>String(value).padStart(2,"0"));
+    digits.forEach((digit,index)=>digit.textContent=text[Math.floor(index/2)][index%2]);
+    if(total===0)transition();
+  }
+  function currentTime(){
+    if(serverAnchorEpoch!==null)return serverAnchorEpoch+(performance.now()-serverAnchorPerf);
+    return Date.now();
+  }
+  function renderCurrent(){render(currentTime());}
+  async function syncClock(){
+    if(syncInFlight||unlocked)return;
+    syncInFlight=true;
+    const url=new URL(location.pathname,location.origin);
+    url.searchParams.set("_clock",Math.random().toString(36).slice(2));
+    const started=performance.now();
+    const abort=new AbortController();
+    const timeout=setTimeout(()=>abort.abort(),5000);
+    try{
+      const response=await fetch(url.href,{method:"HEAD",cache:"no-store",credentials:"same-origin",signal:abort.signal});
+      const received=performance.now();
+      const serverDate=Date.parse(response.headers.get("Date")||"");
+      if(!response.ok||!Number.isFinite(serverDate))throw new Error("No usable server Date");
+      // On this host Date tracks current server time; a positive Age is not a reason to reject it.
+      serverAnchorEpoch=serverDate+Math.max(0,received-started)/2;
+      serverAnchorPerf=received;
+    }catch(_){
+      // Keep the local countdown running until a usable server Date is available.
+    }finally{
+      clearTimeout(timeout);
+      syncInFlight=false;
+      if(!unlocked){
+        renderCurrent();
+        syncTimer=setTimeout(syncClock,30000);
+      }
+    }
+  }
+  renderCurrent();
+  interval=setInterval(renderCurrent,200);
+  syncClock();
 })();
 </script>
 </body>
