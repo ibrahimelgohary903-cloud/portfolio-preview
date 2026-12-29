@@ -473,6 +473,11 @@
   }
 
 .opening-dot{color:#d6ad56}
+
+  @media(min-width:700px){
+    #app{position:fixed;left:50%;top:0;width:min(460px,50vh);height:100vh;height:100dvh;transform:translateX(-50%);z-index:3;overflow:hidden}
+    #slideBlock{font-size:1.65rem}
+  }
 </style>
 <meta name="robots" content="noindex, nofollow">
 </head>
@@ -850,7 +855,7 @@ const CONFIG = {
   /* ---- the No button that cannot be caught ---- */
   const askEl = $("#ask");
   function askOn() { return stage === "ask"; }
-  function roamBox() { return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }; }
+  function roamBox() { const r = app.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; }
   /* the No arrives beside the Yes once the question is on screen */
   function showNo() {
     noEl.hidden = false;
