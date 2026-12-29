@@ -474,19 +474,21 @@
 
 .opening-dot{color:#d6ad56}
 
-  html.countdown-only,html.countdown-only body{background:#050505;color:#f7f3f0}
+  html.countdown-only,html.countdown-only body{background:#fff;color:var(--plum)}
   html.countdown-only body{overflow:hidden;overscroll-behavior:none}
+  html.countdown-only #countdownBackground{z-index:2147483646}
+  html.countdown-only .countdown-slide-art{position:absolute;inset:-14%;z-index:0;pointer-events:none;opacity:.105;background-repeat:repeat;background-size:640px 640px;background-position:14% 22%;filter:saturate(.92);animation:none;will-change:auto}
   #countdownGate{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;
     min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
-    background:#050505;color:#f7f3f0;text-align:center}
+    background:transparent;color:var(--plum);text-align:center}
   #countdownReadout{display:flex;align-items:baseline;justify-content:center;gap:clamp(4px,1.7vw,12px);width:100%;max-width:100%;
     font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(2.05rem,11vw,5rem);
     font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.045em}
   .countdown-group{display:inline-flex;align-items:baseline}
   .countdown-digit,.countdown-separator{display:inline-block;transform-origin:center center}
-  .countdown-separator{margin-inline:clamp(1px,.25vw,3px);color:rgba(247,243,240,.62);font-weight:200}
+  .countdown-separator{margin-inline:clamp(1px,.25vw,3px);color:rgba(74,39,64,.62);font-weight:200}
   #countdownLine{margin:clamp(15px,2.3vh,22px) 0 0;font-family:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    font-size:clamp(.82rem,3.1vw,1rem);font-weight:300;letter-spacing:.04em;color:rgba(247,243,240,.78)}
+    font-size:.86rem;font-weight:500;letter-spacing:.05em;color:var(--ink-soft)}
   #countdownDot{position:fixed;left:50%;top:50%;z-index:2;width:6px;height:6px;border-radius:50%;background:#d6ad56;
     transform:translate(-50%,-50%) scale(0);pointer-events:none}
   .countdown-period{visibility:hidden;color:#d6ad56}
@@ -500,7 +502,18 @@
 })();
 </script>
 </head>
-<body>
+<body><!-- white ground with a vector lily field: pure SVG paths, drawn once, tiled, no images -->
+<div class="bg" id="countdownBackground" aria-hidden="true">
+  <div class="lilies"></div><div class="lilies countdown-slide-art"></div>
+  <div class="slide-vignette" aria-hidden="true"></div><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      
+
+    </defs>
+  </svg>
+</div>
+
+
 <div id="countdownGate" aria-label="Countdown">
   <div id="countdownReadout" role="timer" aria-live="off" aria-atomic="true">
     <span class="countdown-group" aria-label="days"><span class="countdown-digit" id="countdownDaysTens">0</span><span class="countdown-digit" id="countdownDaysOnes">0</span></span>
@@ -1524,20 +1537,18 @@ const CONFIG = {
         {left:"50%",top:"50%",transform:"translate(-50%,-50%) scale(1)"},
         {left:`${x}px`,top:`${y}px`,transform:"translate(-50%,-50%) scale(.72)"}
       ],{duration:reduced?180:410,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
-      const reveal=gate.animate([
-        {backgroundColor:"rgb(5,5,5)"},
-        {backgroundColor:"rgba(5,5,5,0)"}
-      ],{duration:reduced?180:380,easing:"ease-out",fill:"forwards"});
-      await Promise.all([move.finished.catch(()=>{}),reveal.finished.catch(()=>{})]);
+      await move.finished.catch(()=>{});
       period.style.visibility="visible";
       period.style.color="#d6ad56";
       dot.remove();
+      document.getElementById("countdownBackground")?.remove();
       root.classList.remove("countdown-only");
       gate.remove();
       return;
     }
-    const fade=gate.animate([{backgroundColor:"rgb(5,5,5)"},{backgroundColor:"rgba(5,5,5,0)"}],{duration:reduced?180:380,easing:"ease-out",fill:"forwards"});
+    const fade=gate.animate([{opacity:1},{opacity:0}],{duration:reduced?180:380,easing:"ease-out",fill:"forwards"});
     await fade.finished.catch(()=>{});
+    document.getElementById("countdownBackground")?.remove();
     root.classList.remove("countdown-only");
     gate.remove();
   }
