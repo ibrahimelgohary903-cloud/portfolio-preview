@@ -1189,14 +1189,9 @@ const CONFIG = {
   }
 
   function enterPostLetterSlide() {
-    postLetterSlideActive = true;
-    slideIndex = CONFIG.slides.length;
-    slidesEl.setAttribute("aria-label", "Before the question");
-    slideHint.classList.remove("in");
-    slideBar.style.width = ((slideIndex + 1) / slideTotal * 100) + "%";
-    goTo("slides");
-    buildBlock("so..,", 1);
-    requestAnimationFrame(() => requestAnimationFrame(() => slideHint.classList.add("in")));
+    /* the "so..," bridge slide is removed: the letter goes straight to the question */
+    postLetterSlideActive = false;
+    goTo("ask");
   }
 
   function nextSlide() {
