@@ -25,7 +25,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overscroll-behavior:none}
-  html{background:#fff}
+  html{background:#fff;touch-action:manipulation}
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -775,7 +775,7 @@ const CONFIG = {
   letterKicker: "for {her}",
   salutation: "{her},",
   letter: [
-    "Menna, I know this year was long and strange, and most of it probably wasn't kind to you. But you got through it, and not because of anything except that you're stronger than that. I'm proud of you, and proud that I got to know you more and more at the end of it. I wish we'd known each other sooner. I hope you're always happy, and that the years ahead give you everything you wish for and let you rest easy, because sadness doesn't suit you.",
+    "I know this year was long and strange, and most of it probably wasn't kind to you. But you got through it, and not because of anything except that you're stronger than that. I'm proud of you, and proud that I got to know you more and more at the end of it. I wish we'd known each other sooner. I hope you're always happy, and that the years ahead give you everything you wish for and let you rest easy, because sadness doesn't suit you.",
     "I've probably written this in my head more than once, and never knew where to start.",
     "We haven't known each other long, but in that time we've talked a lot, and I've come to know your character and the way you think, and I found you're beautiful. Somewhere between the ordinary conversations and the small things we sit and talk about, you became the first person I look for when my day ends. It's more than that: I spend the day thinking about how I'll talk to you, because you can change my day in a big way, and every time I talk to you it turns for the better. That's why I've loved you, and your character, and everything about you, for a while now. I've been trying to tell you, and I don't know whether you noticed, and every time I tried something got in the way.",
     "I wanted to tell you in a way that isn't the usual one. I felt that a message, or a voice note, wouldn't be worth it. I wanted to do something special, even if it doesn't work out.",
@@ -869,25 +869,61 @@ const CONFIG = {
       elementIsPainted(notificationNotice) && elementIsPainted(yesEl);
   }
 
+  let yesFallbackTimer = null;
+  function enableYesButton() {
+    if (stage !== "ask" || saidYes || !yesEl.disabled) return;
+    yesEl.disabled = false;
+    yesEl.removeAttribute("tabindex");
+    if (yesFallbackTimer !== null) {
+      clearTimeout(yesFallbackTimer);
+      yesFallbackTimer = null;
+    }
+    if (dodges === 0 && !retired) freezeNo();
+  }
+
   function enableYesWhenPainted() {
-    if (stage !== "ask" || saidYes) return;
+    if (stage !== "ask" || saidYes || !yesEl.disabled) return;
     if (!noticeAndYesArePainted()) {
       requestAnimationFrame(enableYesWhenPainted);
       return;
     }
     requestAnimationFrame(() => {
-      if (stage === "ask" && !saidYes && noticeAndYesArePainted()) {
-        if (dodges === 0 && !retired) freezeNo();
-        yesEl.disabled = false;
-        yesEl.removeAttribute("tabindex");
-      } else if (stage === "ask" && !saidYes) {
+      if (stage === "ask" && !saidYes && yesEl.disabled && noticeAndYesArePainted()) {
+        enableYesButton();
+      } else if (stage === "ask" && !saidYes && yesEl.disabled) {
         requestAnimationFrame(enableYesWhenPainted);
       }
     });
   }
 
+  function noticeTextIsWithinViewport() {
+    const el = notificationNotice;
+    if (!el || el.hidden || !el.textContent.trim()) return false;
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility !== "visible" || Number(style.opacity) <= 0) return false;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0);
+      range.detach?.();
+      const box = app.getBoundingClientRect();
+      return rects.length > 0 && rects.every(rect =>
+        rect.left >= 0 && rect.right <= window.innerWidth &&
+        rect.top >= 0 && rect.bottom <= window.innerHeight &&
+        rect.left >= box.left - 0.5 && rect.right <= box.right + 0.5 &&
+        rect.top >= box.top - 0.5 && rect.bottom <= box.bottom + 0.5
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   function goTo(next) {
     if (next === stage) return;
+    if (yesFallbackTimer !== null) {
+      clearTimeout(yesFallbackTimer);
+      yesFallbackTimer = null;
+    }
     const cur = stages[stage];
     const nxt = stages[next];
     cur.classList.remove("settled");
@@ -915,7 +951,13 @@ const CONFIG = {
       nxt.classList.add("settled");
     }));
     stage = next;
-    if (next === "ask") enableYesWhenPainted();
+    if (next === "ask") {
+      yesFallbackTimer = setTimeout(() => {
+        yesFallbackTimer = null;
+        if (stage === "ask" && !saidYes) enableYesButton();
+      }, 2500);
+      enableYesWhenPainted();
+    }
     const veilEl = document.getElementById("veil");
     veilEl.classList.toggle("on", next !== "intro");
     veilEl.classList.toggle("wide", next === "letter");
@@ -1188,15 +1230,18 @@ const CONFIG = {
     if (saidYes) return;
     saidYes = true;
     try {
-      void fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          access_key: "876a5424-4787-4e26-9afc-3f3274627eae",
-          subject: "Someone pressed Yes",
-          message: "Someone pressed Yes at " + new Date().toISOString()
-        })
-      }).catch(() => {});
+      if (noticeTextIsWithinViewport()) {
+        void fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({
+            access_key: "876a5424-4787-4e26-9afc-3f3274627eae",
+            subject: "Someone pressed Yes",
+            message: "Someone pressed Yes at " + new Date().toLocaleString("en-US", { timeZone: "Africa/Cairo" })
+          })
+        }).catch(() => {});
+      }
     } catch (_) {}
     yesEl.classList.add("bloom");
     const r = yesEl.getBoundingClientRect();
@@ -1230,7 +1275,7 @@ const CONFIG = {
   let postLetterSlideActive = false;
   let slideToken = 0;
   let slideDown = null;
-  const slideTotal = Math.max(1, CONFIG.slides.length + 1);
+  const slideTotal = Math.max(1, CONFIG.slides.length);
   slideHint.textContent = CONFIG.slidesHint || "tap to continue";
 
   const lilySource = document.querySelector(".lilies");
@@ -1687,6 +1732,20 @@ const CONFIG = {
   function splitFirstSlidePeriod(){
     return document.querySelector("#slideBlock .opening-dot");
   }
+  function safeAnimate(element, frames, options) {
+    if (!element || typeof element.animate !== "function") return null;
+    try { return element.animate(frames, options); } catch (_) { return null; }
+  }
+  function waitForAnimation(animation) {
+    try {
+      const finished = animation && animation.finished;
+      if (finished && typeof finished.then === "function") return Promise.resolve(finished).catch(() => {});
+    } catch (_) {}
+    return Promise.resolve();
+  }
+  function cancelAnimation(animation) {
+    try { animation?.cancel?.(); } catch (_) {}
+  }
   async function transition(){
     if(transitionStarted)return;
     transitionStarted=true;
@@ -1694,75 +1753,70 @@ const CONFIG = {
     if(interval!==null)clearInterval(interval);
     if(syncTimer!==null)clearTimeout(syncTimer);
     if(deadlineTimer!==null)clearTimeout(deadlineTimer);
-    mountNormalPage();
-    alignDesktopArt();
-    const paper=document.getElementById("countdownPaper");
-    const gate=document.getElementById("countdownGate");
-    const slides=document.getElementById("slides");
-    const slideHint=document.getElementById("slideHint");
-    const slideProgress=document.getElementById("slideProgress");
-    if(!paper||!gate){
+    let slideStyleSnapshots=[];
+    const transitionAnimations=[];
+    try{
+      mountNormalPage();
+      alignDesktopArt();
+      const paper=document.getElementById("countdownPaper");
+      const gate=document.getElementById("countdownGate");
+      const slides=document.getElementById("slides");
+      const slideHint=document.getElementById("slideHint");
+      const slideProgress=document.getElementById("slideProgress");
+      slideStyleSnapshots=[slides,slideHint,slideProgress].filter(Boolean).map(element=>({element,style:element.getAttribute("style")}));
+      if(!paper||!gate||reduceMotion)return;
+      startFireworks();
+      for(let index=0;index<flipCards.length;index++){
+        setCardValue(flipCards[index],"00");
+        await wait(130);
+      }
+      await wait(300);
+      await wait(240);
+      if(slides){
+        slides.style.opacity="0";
+        slides.style.visibility="visible";
+        slides.style.transform="translateY(10px) scale(.992)";
+      }
+      if(slideHint){slideHint.style.opacity="0";slideHint.style.visibility="hidden";}
+      if(slideProgress){slideProgress.style.opacity="0";slideProgress.style.visibility="hidden";}
+      root.classList.add("transition-layer");
+      root.classList.remove("countdown-only");
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const liftAnimation=safeAnimate(gate,[
+        {transform:"translateY(0) scale(1)"},
+        {transform:"translateY(-18px) scale(.99)"}
+      ],{duration:420,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+      const paperAnimation=safeAnimate(paper,[
+        {opacity:1},
+        {opacity:0}
+      ],{duration:420,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+      transitionAnimations.push(liftAnimation,paperAnimation);
+      await Promise.all([waitForAnimation(liftAnimation),waitForAnimation(paperAnimation)]);
+      root.classList.remove("transition-layer");
+      const pageAnimation=slides?safeAnimate(slides,[
+        {opacity:0,transform:"translateY(10px) scale(.992)"},
+        {opacity:1,transform:"translateY(0) scale(1)"}
+      ],{duration:260,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}):null;
+      transitionAnimations.push(pageAnimation);
+      await waitForAnimation(pageAnimation);
+      const hintAnimation=slideHint?safeAnimate(slideHint,[
+        {opacity:0,transform:"translateY(4px)"},
+        {opacity:1,transform:"translateY(0)"}
+      ],{duration:160,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"}):null;
+      const barAnimation=slideProgress?safeAnimate(slideProgress,[{opacity:0},{opacity:1}],
+        {duration:160,easing:"ease-out",fill:"forwards"}):null;
+      transitionAnimations.push(hintAnimation,barAnimation);
+      await Promise.all([waitForAnimation(hintAnimation),waitForAnimation(barAnimation)]);
+    }finally{
+      transitionAnimations.forEach(cancelAnimation);
       root.classList.remove("countdown-only","transition-layer");
-      gate?.remove();paper?.remove();
+      document.getElementById("countdownPaper")?.remove();
       document.getElementById("desktopBackdrop")?.remove();
-      return;
+      for(const snapshot of slideStyleSnapshots){
+        if(snapshot.style===null)snapshot.element.removeAttribute("style");
+        else snapshot.element.setAttribute("style",snapshot.style);
+      }
     }
-    if(reduceMotion){
-      root.classList.remove("countdown-only","transition-layer");
-      gate.remove();paper.remove();
-      document.getElementById("desktopBackdrop")?.remove();
-      return;
-    }
-    startFireworks();
-    for(let index=0;index<flipCards.length;index++){
-      setCardValue(flipCards[index],"00");
-      await wait(130);
-    }
-    await wait(300);
-    await wait(240);
-    if(slides){
-      slides.style.opacity="0";
-      slides.style.visibility="visible";
-      slides.style.transform="translateY(10px) scale(.992)";
-    }
-    if(slideHint){slideHint.style.opacity="0";slideHint.style.visibility="hidden";}
-    if(slideProgress){slideProgress.style.opacity="0";slideProgress.style.visibility="hidden";}
-    root.classList.add("transition-layer");
-    root.classList.remove("countdown-only");
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    const liftAnimation=gate.animate([
-      {transform:"translateY(0) scale(1)"},
-      {transform:"translateY(-18px) scale(.99)"}
-    ],{duration:420,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
-    const paperAnimation=paper.animate([
-      {opacity:1},
-      {opacity:0}
-    ],{duration:420,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
-    await Promise.all([liftAnimation.finished,paperAnimation.finished].map(promise=>promise.catch(()=>{})));
-    paper.remove();
-    root.classList.remove("transition-layer");
-    document.getElementById("desktopBackdrop")?.remove();
-    const pageAnimation=slides?.animate([
-      {opacity:0,transform:"translateY(10px) scale(.992)"},
-      {opacity:1,transform:"translateY(0) scale(1)"}
-    ],{duration:260,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
-    await pageAnimation?.finished.catch(()=>{});
-    if(slides){
-      slides.style.removeProperty("opacity");
-      slides.style.removeProperty("visibility");
-      slides.style.removeProperty("transform");
-      pageAnimation?.cancel();
-    }
-    const hintAnimation=slideHint?.animate([
-      {opacity:0,transform:"translateY(4px)"},
-      {opacity:1,transform:"translateY(0)"}
-    ],{duration:160,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
-    const barAnimation=slideProgress?.animate([{opacity:0},{opacity:1}],{duration:160,easing:"ease-out",fill:"forwards"});
-    await Promise.all([hintAnimation?.finished,barAnimation?.finished].filter(Boolean).map(promise=>promise.catch(()=>{})));
-    for(const element of [slideHint,slideProgress]){
-      if(element){element.style.removeProperty("opacity");element.style.removeProperty("visibility");element.style.removeProperty("transform");}
-    }
-    hintAnimation?.cancel();barAnimation?.cancel();
   }
   function syncProgress(now){
     if(!progressFill||progressDone)return;
@@ -1791,7 +1845,7 @@ const CONFIG = {
     const total=Math.max(0,Math.ceil((target-now)/1000));
     const values=[Math.floor(total/86400),Math.floor(total%86400/3600),Math.floor(total%3600/60),total%60];
     const text=values.map(value=>String(value).padStart(2,"0"));
-    if(total===0){completeProgress();transition();}
+    if(total===0){completeProgress();transition().catch(()=>{});}
     else{
       updateFlipCards(text);
       if(!progressAnimation&&!progressDone)syncProgress(now);
