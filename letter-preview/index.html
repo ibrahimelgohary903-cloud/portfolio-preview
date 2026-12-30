@@ -720,6 +720,7 @@ const CONFIG = {
   /* ---- text ---- */
   $("#introLine").textContent = fill(CONFIG.introLine);
   $("#eyebrow").textContent = fill(CONFIG.eyebrow);
+  $("#eyebrow").style.display = "none"; /* the eyebrow line is removed by his request */
   const q = fill(CONFIG.question);
   const qName = CONFIG.herName;
   const qEl = $("#question");
@@ -962,7 +963,7 @@ const CONFIG = {
     const padB = Math.max(12, parseFloat(cs.paddingBottom) || 0);
     const maxX = Math.max(padL, a.width - noW - padR);
     const maxY = Math.max(padT, a.height - noH - padB);
-    const blockers = [boxOf(yesEl, 26), boxOf($("#question"), 18), boxOf($("#eyebrow"), 14), boxOf(aside, 14), boxOf($("#nudge"), 12)];
+    const blockers = [boxOf(yesEl, 26), boxOf($("#question"), 18), boxOf(aside, 14), boxOf($("#nudge"), 12)];
     const cols = 9, rows = 13;
     let best = null, bestScore = -1e9;
     for (let i = 0; i <= cols; i++) {
