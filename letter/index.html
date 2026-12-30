@@ -475,8 +475,14 @@
 .opening-dot{color:#d6ad56}
 
   @media(min-width:700px){
-    #app{position:fixed;left:50%;top:0;width:min(460px,50vh);height:100vh;height:100dvh;transform:translateX(-50%);z-index:3;overflow:hidden}
-    #slideBlock{font-size:1.65rem}
+    #app{position:fixed;left:50%;top:0;width:min(900px,78vw);height:100vh;height:100dvh;transform:translateX(-50%);z-index:3;overflow:hidden}
+    #slideBlock{max-width:min(100%,52rem);font-size:clamp(2.65rem,4.5vw,4.75rem)}
+    .question{max-width:100%;font-size:clamp(2.65rem,5.2vw,4.75rem);line-height:1.04}
+    .eyebrow{font-size:clamp(.9rem,1.15vw,1.05rem)}
+    .actions{margin-top:clamp(24px,2.4vw,36px)}
+    .nudge{margin-top:clamp(10px,1.1vw,16px)}
+    .aside{max-width:40ch;min-height:2em;margin-top:clamp(12px,1vw,16px)}
+    .notification-notice{font-size:clamp(10px,.85vw,12px)}
   }
 
   html.countdown-only,html.countdown-only body{background:#fff;color:var(--plum)}
@@ -516,24 +522,25 @@
   @media(min-width:700px){
     #desktopBackdrop{display:block;position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
     #desktopBackdrop .bg{position:absolute;inset:0}
-    #countdownPaper{width:min(560px,64vh);height:100vh;height:100dvh;left:50%;right:auto;transform:translateX(-50%)}
+    #countdownPaper{width:min(900px,78vw);height:100vh;height:100dvh;left:50%;right:auto;transform:translateX(-50%)}
     #countdownPaper #countdownBackground{width:100%!important;height:100%!important;opacity:0!important}
     #countdownPaper{background:transparent}
-    #countdownReadout{width:min(100%,480px);gap:10px}
+    #countdownReadout{width:min(100%,780px);gap:14px}
     .countdown-label{margin-bottom:10px;font-size:.74rem;letter-spacing:.14em}
-    .countdown-flip{height:92px;border-radius:12px}
-    .countdown-face,.countdown-face span{line-height:92px}
-    .countdown-face{font-size:clamp(2.75rem,3.7vw,3.25rem)}
+    .countdown-flip{height:104px;border-radius:12px}
+    .countdown-face,.countdown-face span{line-height:104px}
+    .countdown-face{font-size:clamp(3rem,4.5vw,4.5rem)}
     .countdown-face span{height:200%}
     .face-top,.face-front{border-radius:11px 11px 0 0}
     .face-bottom,.face-back{border-radius:0 0 11px 11px}
     #countdownLine{font-size:1rem;margin-top:20px}
+    #countdownProgress{width:min(300px,36vw)}
     #slides .slide-bg{display:none}
     #slides .slide-vignette{display:none!important}
     .veil{display:none!important}
     html.countdown-only body>.bg,html.transition-layer body>.bg{opacity:0!important}
-    #app{width:min(560px,60vh)}
-    #slideBlock{font-size:clamp(1.9rem,2.1vw,2.2rem)}
+    #app{width:min(900px,78vw)}
+    #slideBlock{max-width:min(100%,52rem);font-size:clamp(2.65rem,4.5vw,4.75rem)}
   }
 </style>
 <meta name="robots" content="noindex, nofollow">
